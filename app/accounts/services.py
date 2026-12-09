@@ -59,7 +59,7 @@ def start_challenge(kind, subject, proof):
         challenge.refresh_from_db()
         now = timezone.now()
         elapsed = (now - challenge.issued_at).total_seconds()
-        if kind == LoginChallenge.Kind.SMS and challenge.expires_at > now and elapsed < 60:
+        if not settings.DEBUG and kind == LoginChallenge.Kind.SMS and challenge.expires_at > now and elapsed < 60:
             raise exceptions.Throttled(wait=60 - elapsed)
         challenge.proof = proof
         challenge.issued_at = now
@@ -118,7 +118,9 @@ def verify_challenge(challenge_id, code, ip):
         if not LoginChallenge.objects.filter(pk=challenge_id).update(id=challenge_id):
             return None
         challenge = LoginChallenge.objects.get(pk=challenge_id)
-        if challenge.consumed or challenge.expires_at <= timezone.now() or challenge.failures >= MAX_FAILURES:
+        if challenge.consumed or challenge.expires_at <= timezone.now():
+            return None
+        if not settings.DEBUG and challenge.failures >= MAX_FAILURES:
             return None
 
         if challenge.kind == LoginChallenge.Kind.SMS:
@@ -153,8 +155,9 @@ def verify_challenge(challenge_id, code, ip):
             challenge.consumed = True
             challenge.save(update_fields=["consumed"])
             return user
-        challenge.failures += 1
-        challenge.save(update_fields=["failures"])
+        if not settings.DEBUG:
+            challenge.failures += 1
+            challenge.save(update_fields=["failures"])
         return None
 
 

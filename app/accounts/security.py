@@ -71,6 +71,8 @@ def digest(namespace, value):
 
 
 def limit_attempts(scope, identity, *, limit, seconds):
+    if settings.DEBUG:
+        return
     key = digest("accounts-rate", f"{scope}:{identity}")
     with transaction.atomic():
         RateWindow.objects.bulk_create([RateWindow(key=key, expires_at=timezone.now())], ignore_conflicts=True)

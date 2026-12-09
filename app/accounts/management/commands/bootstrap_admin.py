@@ -19,14 +19,15 @@ class Command(BaseCommand):
         email = os.getenv("CLEENZY_ADMIN_EMAIL", "").strip().lower()
         password = os.getenv("CLEENZY_ADMIN_PASSWORD", "")
         secret = settings.ADMIN_TOTP_SECRETS.get(email, "")
-        if not email or not password or not secret:
-            raise CommandError("Set CLEENZY_ADMIN_EMAIL, CLEENZY_ADMIN_PASSWORD, and the admin TOTP secret.")
+        if not email or not password:
+            raise CommandError("Set CLEENZY_ADMIN_EMAIL and CLEENZY_ADMIN_PASSWORD.")
 
         try:
             validate_email(email)
-            if len(secret) < 32:
-                raise ValueError()
-            pyotp.TOTP(secret).now()
+            if settings.CLEENZY_OTP_ENABLED:
+                if len(secret) < 32:
+                    raise ValueError()
+                pyotp.TOTP(secret).now()
         except (ValidationError, ValueError, Base32Error):
             raise CommandError("Configure a valid admin email and a Base32 TOTP secret of at least 32 characters.") from None
 

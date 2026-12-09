@@ -10,7 +10,7 @@ from django.utils import timezone
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
-from .models import AdminLoginAudit, CleanerProfile, LoginChallenge, User
+from .models import AdminLoginAudit, CleanerProfile, LoginChallenge, RateWindow, User
 
 ORIGIN = "http://localhost:3000"
 ADMIN_EMAIL = "admin@example.com"
@@ -19,7 +19,7 @@ TOTP_SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
 PHONE = "+14165551234"
 
 
-@override_settings(APP_ORIGIN=ORIGIN, ADMIN_TOTP_SECRETS={ADMIN_EMAIL: TOTP_SECRET})
+@override_settings(APP_ORIGIN=ORIGIN, CLEENZY_OTP_ENABLED=True, ADMIN_TOTP_SECRETS={ADMIN_EMAIL: TOTP_SECRET})
 class AuthTests(APITestCase):
     def post(self, route, data, **headers):
         return self.client.post(f"/api/{route}/", data, format="json", **headers)
@@ -58,6 +58,28 @@ class AuthTests(APITestCase):
         self.assertEqual(result.status_code, 429)
         self.assertIn("Retry-After", result)
         self.assertFalse(User.objects.exists())
+
+    @patch("app.accounts.services.send_sms_code")
+    @override_settings(DEBUG=True)
+    def test_development_allows_immediate_retry(self, send_sms):
+        user = User.objects.create_superuser(email=ADMIN_EMAIL, password=ADMIN_PASSWORD)
+        headers = {"HTTP_ORIGIN": ORIGIN}
+        for _ in range(6):
+            rejected = self.post("login", {"email": user.email, "password": "wrong-password"}, **headers)
+            self.assertEqual(rejected.status_code, 401)
+        accepted = self.post("login", {"email": user.email, "password": ADMIN_PASSWORD}, **headers)
+        self.assertEqual(accepted.status_code, 202)
+
+        self.post("login", {"phone_number": PHONE})
+        resend = self.post("login", {"phone_number": PHONE})
+        self.assertEqual(resend.status_code, 202)
+        self.assertEqual(resend.data["resend_after"], 0)
+        code = send_sms.call_args.args[1]
+        payload = {"challenge_id": resend.data["challenge_id"], "code": "000000" if code != "000000" else "000001"}
+        for _ in range(6):
+            self.assertEqual(self.post("verify", payload).status_code, 401)
+        self.assertEqual(self.post("verify", {**payload, "code": code}).status_code, 200)
+        self.assertFalse(RateWindow.objects.exists())
 
     @patch("app.accounts.services.send_sms_code")
     def test_expired_sms_code_does_not_create_an_account(self, send_sms):
@@ -111,6 +133,16 @@ class AuthTests(APITestCase):
         new = self.post("login", fields, **headers)
         payload["challenge_id"] = new.data["challenge_id"]
         self.assertEqual(self.post("verify", payload, **headers).status_code, 401)
+
+    @override_settings(CLEENZY_OTP_ENABLED=False, ADMIN_TOTP_SECRETS={})
+    def test_otp_disabled_issues_admin_session_after_password(self):
+        user = User.objects.create_superuser(email=ADMIN_EMAIL, password=ADMIN_PASSWORD)
+        response = self.post("login", {"email": user.email, "password": ADMIN_PASSWORD}, HTTP_ORIGIN=ORIGIN)
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["user"]["role"], User.Role.SUPER_ADMIN)
+        self.assertEqual(self.post("login", {"phone_number": PHONE}).status_code, 401)
+        self.assertEqual(self.post("verify", {}).status_code, 404)
+        self.assertFalse(LoginChallenge.objects.exists())
 
     def test_request_security(self):
         result = self.client.get("/api/login/")

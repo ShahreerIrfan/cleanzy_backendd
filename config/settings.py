@@ -35,6 +35,7 @@ allowed_hosts = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]" if
 ALLOWED_HOSTS = [host.strip() for host in allowed_hosts.split(",") if host.strip()]
 APP_ORIGIN = os.getenv("APP_ORIGIN", "http://localhost:3000" if DEBUG else "")
 
+CLEENZY_OTP_ENABLED = os.getenv("CLEENZY_OTP_ENABLED", "false").lower() == "true"
 AUTH_SMS_BACKEND = os.getenv("AUTH_SMS_BACKEND", "console" if DEBUG else "twilio")
 TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
 TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
@@ -55,7 +56,7 @@ if bootstrap_email and bootstrap_totp:
 
 if AUTH_SMS_BACKEND not in {"console", "twilio"}:
     raise ImproperlyConfigured("Choose a supported AUTH_SMS_BACKEND.")
-if AUTH_SMS_BACKEND == "twilio" and not (
+if CLEENZY_OTP_ENABLED and AUTH_SMS_BACKEND == "twilio" and not (
     re.fullmatch(r"AC[0-9a-fA-F]{32}", TWILIO_ACCOUNT_SID)
     and TWILIO_AUTH_TOKEN and re.fullmatch(r"\+[1-9][0-9]{7,14}", TWILIO_FROM_NUMBER)
 ):
@@ -71,7 +72,7 @@ if not DEBUG:
     origin = urlsplit(APP_ORIGIN)
     if origin.scheme != "https" or not origin.hostname or APP_ORIGIN != f"https://{origin.netloc}" or origin.username:
         raise ImproperlyConfigured("APP_ORIGIN must be one canonical HTTPS origin.")
-    if AUTH_SMS_BACKEND != "twilio":
+    if CLEENZY_OTP_ENABLED and AUTH_SMS_BACKEND != "twilio":
         raise ImproperlyConfigured("Production OTP delivery requires Twilio.")
 
 SECURE_SSL_REDIRECT = not DEBUG

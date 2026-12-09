@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import transaction
 from django.db.models import F
 from rest_framework import exceptions, status
@@ -59,10 +60,12 @@ class LoginView(AuthView):
         fields = serializer.validated_data
         identifier = fields.get("email") or fields.get("phone_number")
         if "password" not in fields:
+            if not settings.CLEENZY_OTP_ENABLED:
+                raise exceptions.AuthenticationFailed()
             limit_attempts("sms", identifier, limit=5, seconds=3600)
             challenge = start_customer_login(identifier)
             return Response(
-                {"challenge_id": challenge.pk, "method": "sms_otp", "resend_after": 60},
+                {"challenge_id": challenge.pk, "method": "sms_otp", "resend_after": 0 if settings.DEBUG else 60},
                 status=status.HTTP_202_ACCEPTED,
             )
 
@@ -73,6 +76,9 @@ class LoginView(AuthView):
                 AdminLoginAudit.objects.create(user=user, ip_address=client_ip(request), outcome="invalid_password")
                 raise exceptions.AuthenticationFailed()
             validate_browser_origin(request, required=True)
+            if not settings.CLEENZY_OTP_ENABLED:
+                AdminLoginAudit.objects.create(user=user, ip_address=client_ip(request), outcome="success")
+                return session_response(user)
             challenge = start_admin_login(user)
             AdminLoginAudit.objects.create(user=user, ip_address=client_ip(request), outcome="mfa_required")
             return Response({"challenge_id": challenge.pk, "method": "totp"}, status=status.HTTP_202_ACCEPTED)
@@ -87,6 +93,8 @@ class LoginView(AuthView):
 
 class VerifyView(AuthView):
     def post(self, request):
+        if not settings.CLEENZY_OTP_ENABLED:
+            raise exceptions.NotFound()
         serializer = VerifySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         challenge_id = serializer.validated_data["challenge_id"]
