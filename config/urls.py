@@ -1,0 +1,9 @@
+from django.urls import include, path
+
+from app.accounts.security import api_server_error
+
+handler500 = api_server_error
+
+urlpatterns = [
+    path("api/", include("app.accounts.urls")),
+]
