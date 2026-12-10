@@ -1,0 +1,51 @@
+from django.core.validators import MinValueValidator
+from django.db import models
+
+
+class CatalogItem(models.Model):
+    name = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=120, unique=True)
+    description = models.TextField(blank=True, max_length=2000)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        abstract = True
+        ordering = ["name", "pk"]
+
+    def __str__(self):
+        return self.name
+
+
+class AddOn(CatalogItem):
+    default_price = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
+    default_duration_minutes = models.PositiveIntegerField(default=0)
+
+
+class Service(CatalogItem):
+    base_price = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
+    duration_minutes = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    add_ons = models.ManyToManyField(AddOn, through="ServiceAddOn", related_name="services")
+
+
+class ServiceAddOn(models.Model):
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name="options")
+    add_on = models.ForeignKey(AddOn, on_delete=models.PROTECT, related_name="service_options")
+    price_override = models.DecimalField(
+        max_digits=9, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)],
+    )
+    duration_override_minutes = models.PositiveIntegerField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["add_on__name", "add_on_id"]
+        constraints = [
+            models.UniqueConstraint(fields=["service", "add_on"], name="services_unique_service_add_on"),
+        ]
+
+    @property
+    def effective_price(self):
+        return self.add_on.default_price if self.price_override is None else self.price_override
+
+    @property
+    def effective_duration_minutes(self):
+        return self.add_on.default_duration_minutes if self.duration_override_minutes is None else self.duration_override_minutes

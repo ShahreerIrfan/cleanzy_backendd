@@ -121,6 +121,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt.token_blacklist',
     'app.accounts.apps.AccountsConfig',
+    'app.services',
 ]
 
 MIDDLEWARE = [
