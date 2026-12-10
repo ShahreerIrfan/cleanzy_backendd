@@ -1,4 +1,7 @@
-from django.db import transaction
+from uuid import uuid4
+
+from django.db import IntegrityError, transaction
+from django.utils.text import slugify
 from rest_framework import serializers
 
 from app.accounts.serializers import StrictSerializer
@@ -26,12 +29,42 @@ class ServiceAddOnSerializer(StrictSerializer, serializers.ModelSerializer):
         )
 
 
+class ChecklistSectionSerializer(StrictSerializer):
+    title = serializers.CharField(max_length=80)
+    items = serializers.ListField(child=serializers.CharField(max_length=180), min_length=1, max_length=20)
+
+
+SERVICE_DETAILS = ("image_url", "image_alt", "summary", "categories", "checklist", "exclusions", "duration_max_minutes")
+
+
 class ServiceSerializer(StrictSerializer, serializers.ModelSerializer):
+    categories = serializers.ListField(
+        child=serializers.ChoiceField(choices=Service.Category.choices), required=False, max_length=4,
+    )
+    checklist = ChecklistSectionSerializer(many=True, required=False, max_length=12)
+    exclusions = serializers.ListField(child=serializers.CharField(max_length=180), required=False, max_length=20)
     options = ServiceAddOnSerializer(many=True, required=False, max_length=40)
 
     class Meta:
         model = Service
-        fields = ("id", "name", "slug", "description", "is_active", "base_price", "duration_minutes", "options")
+        fields = ("id", "name", "slug", "description", "is_active", "base_price", "duration_minutes", "options") + SERVICE_DETAILS
+        read_only_fields = ("slug",)
+
+    def validate(self, attrs):
+        current = self.instance
+        minimum = attrs.get("duration_minutes", getattr(current, "duration_minutes", None))
+        maximum = attrs.get("duration_max_minutes", getattr(current, "duration_max_minutes", None))
+        if minimum is not None and maximum is not None and maximum < minimum:
+            raise serializers.ValidationError({"duration_max_minutes": "Maximum duration cannot be below minimum duration."})
+        return attrs
+
+    def validate_categories(self, categories):
+        return list(dict.fromkeys(categories))
+
+    def validate_image_url(self, value):
+        if value and not value.lower().startswith("https://"):
+            raise serializers.ValidationError("Use an HTTPS image URL.")
+        return value
 
     def validate_options(self, options):
         if len({option["add_on"].pk for option in options}) != len(options):
@@ -41,7 +74,17 @@ class ServiceSerializer(StrictSerializer, serializers.ModelSerializer):
     @transaction.atomic
     def create(self, validated_data):
         options = validated_data.pop("options", [])
-        service = super().create(validated_data)
+        base = slugify(validated_data["name"])[:120].rstrip("-") or "service"
+        slug = base
+        while True:
+            try:
+                with transaction.atomic():
+                    service = super().create({**validated_data, "slug": slug})
+                break
+            except IntegrityError:
+                if not Service.objects.filter(slug=slug).exists():
+                    raise
+                slug = f"{base[:107].rstrip('-')}-{uuid4().hex[:12]}"
         self._save_options(service, options)
         return service
 
@@ -78,4 +121,4 @@ class CatalogServiceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Service
-        fields = ("id", "name", "slug", "description", "base_price", "duration_minutes", "options")
+        fields = ("id", "name", "slug", "description", "base_price", "duration_minutes", "options") + SERVICE_DETAILS

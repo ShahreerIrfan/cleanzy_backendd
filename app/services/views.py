@@ -1,5 +1,5 @@
-from django.db import IntegrityError
-from django.db.models import Prefetch
+from django.db import IntegrityError, connection
+from django.db.models import Prefetch, Q
 from rest_framework import exceptions, generics
 from rest_framework.permissions import SAFE_METHODS, AllowAny, IsAuthenticated
 
@@ -81,3 +81,27 @@ class PublicCatalog(generics.ListAPIView):
     queryset = Service.objects.filter(is_active=True).prefetch_related(Prefetch(
         "options", queryset=ServiceAddOn.objects.filter(is_active=True, add_on__is_active=True).select_related("add_on"),
     ))
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        search = self.request.query_params.get("search", "").strip()
+        if len(search) > 120:
+            raise exceptions.ValidationError("Search is too long.")
+        if search:
+            queryset = queryset.filter(Q(name__icontains=search) | Q(summary__icontains=search))
+        category = self.request.query_params.get("category")
+        if not category:
+            return queryset
+        if category not in Service.Category.values:
+            raise exceptions.ValidationError("Unknown service category.")
+        if connection.vendor == "postgresql":
+            return queryset.filter(categories__contains=[category])
+        return [service for service in queryset if category in service.categories]
+
+
+class PublicServiceDetail(generics.RetrieveAPIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    serializer_class = CatalogServiceSerializer
+    queryset = PublicCatalog.queryset
+    lookup_field = "slug"

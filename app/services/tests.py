@@ -55,3 +55,39 @@ class CatalogTests(APITestCase):
         self.assertEqual(self.client.post(url, {**payload, "unexpected": True}, **headers).status_code, 400)
         self.assertEqual(self.client.post(url, {**payload, "duration_minutes": 0}, **headers).status_code, 400)
         self.assertEqual(self.client.post(url, {**payload, "base_price": "-1.00"}, **headers).status_code, 400)
+
+    def test_detail_fields_auto_slug_and_category_search(self):
+        self.login(User.Role.SUPER_ADMIN)
+        headers = {"format": "json", "HTTP_ORIGIN": settings.APP_ORIGIN}
+        payload = {
+            "name": "Condo Reset",
+            "base_price": "80.00",
+            "duration_minutes": 60,
+            "duration_max_minutes": 90,
+            "summary": "Light kitchen and bath cleaning.",
+            "image_url": "https://example.com/condo.webp",
+            "image_alt": "Clean condo kitchen",
+            "categories": ["condo"],
+            "checklist": [{"title": "Kitchen", "items": ["Wipe counters"]}],
+            "exclusions": ["Inside oven"],
+        }
+        created = self.client.post("/api/admin/services/", payload, **headers)
+        self.assertEqual(created.status_code, 201, created.data)
+        duplicate = self.client.post("/api/admin/services/", {**payload, "is_active": False}, **headers)
+        self.assertEqual(duplicate.status_code, 201, duplicate.data)
+        self.assertNotEqual(duplicate.data["slug"], created.data["slug"])
+        service_id = created.data["id"]
+        detail = "/api/services/condo-reset/"
+        self.assertEqual(self.client.get(detail).data["checklist"], payload["checklist"])
+        self.assertEqual(self.client.get(detail).data["image_url"], payload["image_url"])
+        self.assertEqual(len(self.client.get("/api/services/?category=condo&search=kitchen").data), 1)
+        self.assertEqual(self.client.get("/api/services/?category=commercial").data, [])
+        self.assertEqual(self.client.get("/api/services/?category=invalid").status_code, 400)
+        self.assertEqual(self.client.get(f"/api/services/{duplicate.data['slug']}/").status_code, 404)
+
+        url = f"/api/admin/services/{service_id}/"
+        self.assertEqual(self.client.patch(url, {"duration_minutes": 100}, **headers).status_code, 400)
+        self.assertEqual(self.client.patch(url, {"image_url": "http://example.com/image.png"}, **headers).status_code, 400)
+        renamed = self.client.patch(url, {"name": "Condo Reset Plus"}, **headers)
+        self.assertEqual(renamed.data["slug"], "condo-reset")
+        self.assertEqual(self.client.get(detail).data["name"], "Condo Reset Plus")

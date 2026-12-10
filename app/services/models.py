@@ -22,6 +22,21 @@ class AddOn(CatalogItem):
 
 
 class Service(CatalogItem):
+    class Category(models.TextChoices):
+        RESIDENTIAL = "residential", "Residential"
+        CONDO = "condo", "Condo"
+        MOVE_IN_OUT = "move-in-out", "Move In/Out"
+        COMMERCIAL = "commercial", "Commercial"
+
+    image_url = models.URLField(max_length=500, blank=True)
+    image_alt = models.CharField(max_length=160, blank=True)
+    summary = models.CharField(max_length=240, blank=True)
+    categories = models.JSONField(default=list, blank=True)
+    checklist = models.JSONField(default=list, blank=True)
+    exclusions = models.JSONField(default=list, blank=True)
+    duration_max_minutes = models.PositiveIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1)],
+    )
     base_price = models.DecimalField(max_digits=9, decimal_places=2, validators=[MinValueValidator(0)])
     duration_minutes = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     add_ons = models.ManyToManyField(AddOn, through="ServiceAddOn", related_name="services")
