@@ -6,7 +6,36 @@ from rest_framework import serializers
 
 from app.accounts.serializers import StrictSerializer
 
-from .models import AddOn, Service, ServiceAddOn
+from .images import prepare_cover
+from .models import AddOn, Service, ServiceAddOn, ServiceCategory
+
+
+class CategorySerializer(StrictSerializer, serializers.ModelSerializer):
+    slug = serializers.SlugField(read_only=True)
+
+    class Meta:
+        model = ServiceCategory
+        fields = ("id", "name", "slug", "description", "is_active")
+        read_only_fields = ("slug",)
+
+    def create(self, validated_data):
+        base = slugify(validated_data["name"])[:107].rstrip("-") or "category"
+        slug = base if not ServiceCategory.objects.filter(slug=base).exists() else f"{base}-{uuid4().hex[:12]}"
+        return super().create({**validated_data, "slug": slug})
+
+
+class CoverFields(serializers.Serializer):
+    image_url = serializers.SerializerMethodField()
+    image_alt = serializers.SerializerMethodField()
+
+    def get_image_url(self, service):
+        if not service.image:
+            return service.image_url
+        request = self.context.get("request")
+        return request.build_absolute_uri(service.image.url) if request else service.image.url
+
+    def get_image_alt(self, service):
+        return service.name if service.image else service.image_alt or service.name
 
 
 class AddOnSerializer(StrictSerializer, serializers.ModelSerializer):
@@ -34,10 +63,13 @@ class ChecklistSectionSerializer(StrictSerializer):
     items = serializers.ListField(child=serializers.CharField(max_length=180), min_length=1, max_length=20)
 
 
-SERVICE_DETAILS = ("image_url", "image_alt", "summary", "categories", "checklist", "exclusions", "duration_max_minutes")
+SERVICE_DETAILS = ("category", "image_url", "image_alt", "summary", "categories", "checklist", "exclusions", "duration_max_minutes")
 
 
-class ServiceSerializer(StrictSerializer, serializers.ModelSerializer):
+class ServiceSerializer(CoverFields, StrictSerializer, serializers.ModelSerializer):
+    image = serializers.FileField(required=False, write_only=True)
+    remove_image = serializers.BooleanField(required=False, write_only=True)
+    category = serializers.PrimaryKeyRelatedField(queryset=ServiceCategory.objects.all(), allow_null=True, required=False)
     categories = serializers.ListField(
         child=serializers.ChoiceField(choices=Service.Category.choices), required=False, max_length=4,
     )
@@ -47,13 +79,15 @@ class ServiceSerializer(StrictSerializer, serializers.ModelSerializer):
 
     class Meta:
         model = Service
-        fields = ("id", "name", "slug", "description", "is_active", "base_price", "duration_minutes", "options") + SERVICE_DETAILS
+        fields = ("id", "name", "slug", "description", "is_active", "base_price", "duration_minutes", "options", "image", "remove_image") + SERVICE_DETAILS
         read_only_fields = ("slug",)
 
     def validate(self, attrs):
         current = self.instance
         minimum = attrs.get("duration_minutes", getattr(current, "duration_minutes", None))
         maximum = attrs.get("duration_max_minutes", getattr(current, "duration_max_minutes", None))
+        if attrs.get("image") and attrs.get("remove_image"):
+            raise serializers.ValidationError("Upload or remove an image in one operation.")
         if minimum is not None and maximum is not None and maximum < minimum:
             raise serializers.ValidationError({"duration_max_minutes": "Maximum duration cannot be below minimum duration."})
         return attrs
@@ -61,10 +95,8 @@ class ServiceSerializer(StrictSerializer, serializers.ModelSerializer):
     def validate_categories(self, categories):
         return list(dict.fromkeys(categories))
 
-    def validate_image_url(self, value):
-        if value and not value.lower().startswith("https://"):
-            raise serializers.ValidationError("Use an HTTPS image URL.")
-        return value
+    def validate_image(self, value):
+        return prepare_cover(value)
 
     def validate_options(self, options):
         if len({option["add_on"].pk for option in options}) != len(options):
@@ -73,6 +105,7 @@ class ServiceSerializer(StrictSerializer, serializers.ModelSerializer):
 
     @transaction.atomic
     def create(self, validated_data):
+        validated_data.pop("remove_image", None)
         options = validated_data.pop("options", [])
         base = slugify(validated_data["name"])[:120].rstrip("-") or "service"
         slug = base
@@ -92,11 +125,18 @@ class ServiceSerializer(StrictSerializer, serializers.ModelSerializer):
     def update(self, instance, validated_data):
         options = validated_data.pop("options", None)
         instance = Service.objects.select_for_update().get(pk=instance.pk)
+        previous = instance.image
+        if validated_data.pop("remove_image", False):
+            validated_data.update(image="", image_url="", image_alt="")
+        elif "image" in validated_data:
+            validated_data.update(image_url="", image_alt="")
         # Apply only submitted fields to the locked record.
         service = super().update(instance, validated_data)
         if options is not None:
             service.options.all().delete()
             self._save_options(service, options)
+        if previous and previous.name != service.image.name:
+            transaction.on_commit(lambda: previous.storage.delete(previous.name), robust=True)
         return service
 
     @staticmethod
@@ -116,7 +156,8 @@ class CatalogOptionSerializer(serializers.ModelSerializer):
         fields = ("id", "name", "description", "price", "duration_minutes")
 
 
-class CatalogServiceSerializer(serializers.ModelSerializer):
+class CatalogServiceSerializer(CoverFields, serializers.ModelSerializer):
+    category = CategorySerializer(read_only=True)
     options = CatalogOptionSerializer(many=True)
 
     class Meta:

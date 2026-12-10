@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django.core.validators import MinValueValidator
 from django.db import models
 
@@ -21,7 +23,20 @@ class AddOn(CatalogItem):
     default_duration_minutes = models.PositiveIntegerField(default=0)
 
 
+class ServiceCategory(CatalogItem):
+    class Meta(CatalogItem.Meta):
+        verbose_name_plural = "service categories"
+
+
+def service_image_path(_instance, _filename):
+    return f"services/{uuid4().hex}.webp"
+
+
 class Service(CatalogItem):
+    category = models.ForeignKey(
+        ServiceCategory, on_delete=models.PROTECT, null=True, blank=True, related_name="services",
+    )
+    image = models.ImageField(upload_to=service_image_path, blank=True)
     class Category(models.TextChoices):
         RESIDENTIAL = "residential", "Residential"
         CONDO = "condo", "Condo"

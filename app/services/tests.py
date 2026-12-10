@@ -1,8 +1,17 @@
+import json
+from io import BytesIO
+from tempfile import TemporaryDirectory
+
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from PIL import Image
 from rest_framework.test import APITestCase
 
 from app.accounts.models import User
 from app.accounts.services import issue_tokens
+
+from .models import ServiceCategory
 
 
 class CatalogTests(APITestCase):
@@ -65,9 +74,8 @@ class CatalogTests(APITestCase):
             "duration_minutes": 60,
             "duration_max_minutes": 90,
             "summary": "Light kitchen and bath cleaning.",
-            "image_url": "https://example.com/condo.webp",
-            "image_alt": "Clean condo kitchen",
-            "categories": ["condo"],
+
+            "category": ServiceCategory.objects.get(slug="condo").pk,
             "checklist": [{"title": "Kitchen", "items": ["Wipe counters"]}],
             "exclusions": ["Inside oven"],
         }
@@ -79,7 +87,7 @@ class CatalogTests(APITestCase):
         service_id = created.data["id"]
         detail = "/api/services/condo-reset/"
         self.assertEqual(self.client.get(detail).data["checklist"], payload["checklist"])
-        self.assertEqual(self.client.get(detail).data["image_url"], payload["image_url"])
+        self.assertEqual(self.client.get(detail).data["category"]["slug"], "condo")
         self.assertEqual(len(self.client.get("/api/services/?category=condo&search=kitchen").data), 1)
         self.assertEqual(self.client.get("/api/services/?category=commercial").data, [])
         self.assertEqual(self.client.get("/api/services/?category=invalid").status_code, 400)
@@ -87,7 +95,35 @@ class CatalogTests(APITestCase):
 
         url = f"/api/admin/services/{service_id}/"
         self.assertEqual(self.client.patch(url, {"duration_minutes": 100}, **headers).status_code, 400)
-        self.assertEqual(self.client.patch(url, {"image_url": "http://example.com/image.png"}, **headers).status_code, 400)
         renamed = self.client.patch(url, {"name": "Condo Reset Plus"}, **headers)
         self.assertEqual(renamed.data["slug"], "condo-reset")
         self.assertEqual(self.client.get(detail).data["name"], "Condo Reset Plus")
+
+    def test_category_management_and_cover_upload(self):
+        self.login(User.Role.SUPER_ADMIN)
+        origin = {"HTTP_ORIGIN": settings.APP_ORIGIN}
+        category = self.client.post("/api/admin/service-categories/", {"name": "Move specialists"}, format="json", **origin)
+        self.assertEqual(category.status_code, 201, category.data)
+        category_id = category.data["id"]
+        payload = {"name": "Pack and Move", "category": category_id, "base_price": "149", "duration_minutes": 180}
+        original = BytesIO()
+        Image.new("RGB", (100, 60), "blue").save(original, "PNG")
+
+        with TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            invalid = self.client.post("/api/admin/services/", {
+                "payload": json.dumps(payload), "image": SimpleUploadedFile("cover.png", b"not an image"),
+            }, format="multipart", **origin)
+            self.assertEqual(invalid.status_code, 400)
+            response = self.client.post("/api/admin/services/", {
+                "payload": json.dumps(payload), "image": SimpleUploadedFile("cover.png", original.getvalue()),
+            }, format="multipart", **origin)
+            self.assertEqual(response.status_code, 201, response.data)
+            self.assertIn("/media/services/", response.data["image_url"])
+            self.assertTrue(response.data["image_url"].endswith(".webp"))
+            self.assertEqual(response.data["image_alt"], "Pack and Move")
+            url = f"/api/admin/services/{response.data['id']}/"
+            with self.captureOnCommitCallbacks(execute=True):
+                removed = self.client.patch(url, {"remove_image": True}, format="json", **origin)
+            self.assertEqual(removed.data["image_url"], "")
+            self.client.patch(f"/api/admin/service-categories/{category_id}/", {"is_active": False}, format="json", **origin)
+            self.assertEqual(self.client.get("/api/services/pack-and-move/").status_code, 404)

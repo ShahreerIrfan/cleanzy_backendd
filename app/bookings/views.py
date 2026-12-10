@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework import exceptions, generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -18,7 +19,10 @@ class Catalog(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        variants = list(Variant.objects.filter(is_active=True, service__is_active=True).select_related("service"))
+        variants = list(Variant.objects.filter(
+            Q(service__category__isnull=True) | Q(service__category__is_active=True),
+            is_active=True, service__is_active=True,
+        ).select_related("service"))
         options = {}
         for item in ServiceAddOn.objects.filter(
             service_id__in={variant.service_id for variant in variants}, is_active=True, add_on__is_active=True,

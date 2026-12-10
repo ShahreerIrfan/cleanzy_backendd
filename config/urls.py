@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.urls import include, path
 
 from app.accounts.security import api_server_error
@@ -10,3 +12,6 @@ urlpatterns = [
     path("api/", include("app.bookings.urls")),
     path("api/admin/dashboard/", include("app.dashboard.urls")),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

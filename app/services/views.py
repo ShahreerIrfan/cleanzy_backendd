@@ -5,10 +5,13 @@ from rest_framework.permissions import SAFE_METHODS, AllowAny, IsAuthenticated
 
 from app.accounts.models import User
 from app.accounts.permissions import IsPortalAdmin
-from app.accounts.security import MAX_JSON_BYTES, PayloadTooLarge, validate_browser_origin
+from app.accounts.security import BoundedJSONParser, MAX_JSON_BYTES, PayloadTooLarge, validate_browser_origin
 
-from .models import AddOn, Service, ServiceAddOn
-from .serializers import AddOnSerializer, CatalogServiceSerializer, ServiceSerializer
+from .images import MAX_IMAGE_BYTES
+from .parsers import ServiceMultipartParser
+
+from .models import AddOn, Service, ServiceAddOn, ServiceCategory
+from .serializers import AddOnSerializer, CatalogServiceSerializer, CategorySerializer, ServiceSerializer
 
 
 class ManageCatalog(IsPortalAdmin):
@@ -20,16 +23,19 @@ class ManageCatalog(IsPortalAdmin):
 
 class CatalogAdminView:
     permission_classes = [IsAuthenticated, ManageCatalog]
+    allowed_media = {"application/json": MAX_JSON_BYTES}
 
     def initial(self, request, *args, **kwargs):
         if request.method not in SAFE_METHODS and request.method in self.allowed_methods:
             validate_browser_origin(request, required=True)
-            if request.content_type.partition(";")[0].strip().lower() != "application/json":
+            media_type = request.content_type.partition(";")[0].strip().lower()
+            limit = self.allowed_media.get(media_type)
+            if limit is None:
                 raise exceptions.UnsupportedMediaType(request.content_type)
             length = request.META.get("CONTENT_LENGTH", "")
             if length and (not length.isascii() or not length.isdecimal()):
                 raise exceptions.ParseError()
-            if length and (len(length) > 10 or int(length) > MAX_JSON_BYTES):
+            if length and (len(length) > 10 or int(length) > limit):
                 raise PayloadTooLarge()
         super().initial(request, *args, **kwargs)
 
@@ -52,12 +58,17 @@ class CatalogAdminView:
         return response
 
 
-class ServiceList(CatalogAdminView, generics.ListCreateAPIView):
+class ServiceUploadView(CatalogAdminView):
+    parser_classes = [BoundedJSONParser, ServiceMultipartParser]
+    allowed_media = {**CatalogAdminView.allowed_media, "multipart/form-data": MAX_IMAGE_BYTES + 65_536}
+
+
+class ServiceList(ServiceUploadView, generics.ListCreateAPIView):
     queryset = Service.objects.prefetch_related(Prefetch("options", queryset=ServiceAddOn.objects.select_related("add_on")))
     serializer_class = ServiceSerializer
 
 
-class ServiceDetail(CatalogAdminView, generics.UpdateAPIView):
+class ServiceDetail(ServiceUploadView, generics.UpdateAPIView):
     http_method_names = ["patch", "options"]
     queryset = Service.objects.all()
     serializer_class = ServiceSerializer
@@ -74,11 +85,29 @@ class AddOnDetail(CatalogAdminView, generics.UpdateAPIView):
     serializer_class = AddOnSerializer
 
 
+class CategoryList(CatalogAdminView, generics.ListCreateAPIView):
+    queryset = ServiceCategory.objects.all()
+    serializer_class = CategorySerializer
+
+
+class CategoryDetail(CatalogAdminView, generics.UpdateAPIView):
+    http_method_names = ["patch", "options"]
+    queryset = ServiceCategory.objects.all()
+    serializer_class = CategorySerializer
+
+
+class PublicCategories(generics.ListAPIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    queryset = ServiceCategory.objects.filter(is_active=True)
+    serializer_class = CategorySerializer
+
+
 class PublicCatalog(generics.ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = CatalogServiceSerializer
-    queryset = Service.objects.filter(is_active=True).prefetch_related(Prefetch(
+    queryset = Service.objects.filter(Q(category__isnull=True) | Q(category__is_active=True), is_active=True).select_related("category").prefetch_related(Prefetch(
         "options", queryset=ServiceAddOn.objects.filter(is_active=True, add_on__is_active=True).select_related("add_on"),
     ))
 
@@ -92,11 +121,14 @@ class PublicCatalog(generics.ListAPIView):
         category = self.request.query_params.get("category")
         if not category:
             return queryset
-        if category not in Service.Category.values:
+        if not ServiceCategory.objects.filter(slug=category, is_active=True).exists():
             raise exceptions.ValidationError("Unknown service category.")
+        matches = queryset.filter(category__slug=category)
+        # Legacy unclassified records may still have category tags.
+        legacy = queryset.filter(category__isnull=True)
         if connection.vendor == "postgresql":
-            return queryset.filter(categories__contains=[category])
-        return [service for service in queryset if category in service.categories]
+            return queryset.filter(Q(category__slug=category) | Q(category__isnull=True, categories__contains=[category]))
+        return sorted([*matches, *(service for service in legacy if category in service.categories)], key=lambda service: (service.name, service.pk))
 
 
 class PublicServiceDetail(generics.RetrieveAPIView):

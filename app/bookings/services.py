@@ -52,6 +52,7 @@ def line(label, amount):
 
 def build_quote(fields):
     variant = Variant.objects.select_related("service").filter(
+        Q(service__category__isnull=True) | Q(service__category__is_active=True),
         pk=fields["variant"], is_active=True, service__is_active=True,
     ).first()
     if not variant:
