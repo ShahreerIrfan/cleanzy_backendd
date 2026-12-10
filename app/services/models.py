@@ -57,6 +57,24 @@ class Service(CatalogItem):
     add_ons = models.ManyToManyField(AddOn, through="ServiceAddOn", related_name="services")
 
 
+MAX_GALLERY_IMAGES = 6
+
+
+class ServiceImage(models.Model):
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name="gallery_images")
+    image = models.ImageField(upload_to=service_image_path)
+    slot = models.PositiveSmallIntegerField()
+
+    class Meta:
+        ordering = ["pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(slot__gte=1, slot__lte=MAX_GALLERY_IMAGES), name="service_gallery_slot_range",
+            ),
+            models.UniqueConstraint(fields=["service", "slot"], name="service_gallery_unique_slot"),
+        ]
+
+
 class ServiceAddOn(models.Model):
     service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name="options")
     add_on = models.ForeignKey(AddOn, on_delete=models.PROTECT, related_name="service_options")

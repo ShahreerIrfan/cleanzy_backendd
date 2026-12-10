@@ -7,7 +7,7 @@ from rest_framework import serializers
 from app.accounts.serializers import StrictSerializer
 
 from .images import prepare_cover
-from .models import AddOn, Service, ServiceAddOn, ServiceCategory
+from .models import MAX_GALLERY_IMAGES, AddOn, Service, ServiceAddOn, ServiceCategory, ServiceImage
 
 
 class CategorySerializer(StrictSerializer, serializers.ModelSerializer):
@@ -27,6 +27,14 @@ class CategorySerializer(StrictSerializer, serializers.ModelSerializer):
 class CoverFields(serializers.Serializer):
     image_url = serializers.SerializerMethodField()
     image_alt = serializers.SerializerMethodField()
+    gallery = serializers.SerializerMethodField()
+
+    def get_gallery(self, service):
+        request = self.context.get("request")
+        return [{
+            "id": item.pk,
+            "url": request.build_absolute_uri(item.image.url) if request else item.image.url,
+        } for item in service.gallery_images.all()]
 
     def get_image_url(self, service):
         if not service.image:
@@ -63,12 +71,18 @@ class ChecklistSectionSerializer(StrictSerializer):
     items = serializers.ListField(child=serializers.CharField(max_length=180), min_length=1, max_length=20)
 
 
-SERVICE_DETAILS = ("category", "image_url", "image_alt", "summary", "categories", "checklist", "exclusions", "duration_max_minutes")
+SERVICE_DETAILS = ("category", "image_url", "image_alt", "gallery", "summary", "categories", "checklist", "exclusions", "duration_max_minutes")
 
 
 class ServiceSerializer(CoverFields, StrictSerializer, serializers.ModelSerializer):
     image = serializers.FileField(required=False, write_only=True)
     remove_image = serializers.BooleanField(required=False, write_only=True)
+    gallery_uploads = serializers.ListField(
+        child=serializers.FileField(), max_length=MAX_GALLERY_IMAGES, required=False, write_only=True,
+    )
+    remove_gallery = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), max_length=MAX_GALLERY_IMAGES, required=False, write_only=True,
+    )
     category = serializers.PrimaryKeyRelatedField(queryset=ServiceCategory.objects.all(), allow_null=True, required=False)
     categories = serializers.ListField(
         child=serializers.ChoiceField(choices=Service.Category.choices), required=False, max_length=4,
@@ -79,7 +93,7 @@ class ServiceSerializer(CoverFields, StrictSerializer, serializers.ModelSerializ
 
     class Meta:
         model = Service
-        fields = ("id", "name", "slug", "description", "is_active", "base_price", "duration_minutes", "options", "image", "remove_image") + SERVICE_DETAILS
+        fields = ("id", "name", "slug", "description", "is_active", "base_price", "duration_minutes", "options", "image", "remove_image", "gallery_uploads", "remove_gallery") + SERVICE_DETAILS
         read_only_fields = ("slug",)
 
     def validate(self, attrs):
@@ -98,6 +112,9 @@ class ServiceSerializer(CoverFields, StrictSerializer, serializers.ModelSerializ
     def validate_image(self, value):
         return prepare_cover(value)
 
+    def validate_gallery_uploads(self, uploads):
+        return [prepare_cover(upload) for upload in uploads]
+
     def validate_options(self, options):
         if len({option["add_on"].pk for option in options}) != len(options):
             raise serializers.ValidationError("Attach each add-on only once.")
@@ -106,6 +123,9 @@ class ServiceSerializer(CoverFields, StrictSerializer, serializers.ModelSerializ
     @transaction.atomic
     def create(self, validated_data):
         validated_data.pop("remove_image", None)
+        uploads = validated_data.pop("gallery_uploads", [])
+        if validated_data.pop("remove_gallery", []):
+            raise serializers.ValidationError("A new service has no images to remove.")
         options = validated_data.pop("options", [])
         base = slugify(validated_data["name"])[:120].rstrip("-") or "service"
         slug = base
@@ -119,12 +139,21 @@ class ServiceSerializer(CoverFields, StrictSerializer, serializers.ModelSerializ
                     raise
                 slug = f"{base[:107].rstrip('-')}-{uuid4().hex[:12]}"
         self._save_options(service, options)
+        self._save_gallery(service, uploads, set())
         return service
 
     @transaction.atomic
     def update(self, instance, validated_data):
         options = validated_data.pop("options", None)
         instance = Service.objects.select_for_update().get(pk=instance.pk)
+        uploads = validated_data.pop("gallery_uploads", [])
+        removals = set(validated_data.pop("remove_gallery", []))
+        if uploads or removals:
+            gallery = {item.pk: item for item in instance.gallery_images.all()}
+            if not removals.issubset(gallery):
+                raise serializers.ValidationError("The gallery changed. Reload and try again.")
+            if len(gallery) - len(removals) + len(uploads) > MAX_GALLERY_IMAGES:
+                raise serializers.ValidationError("A gallery can contain at most six images.")
         previous = instance.image
         if validated_data.pop("remove_image", False):
             validated_data.update(image="", image_url="", image_alt="")
@@ -135,9 +164,24 @@ class ServiceSerializer(CoverFields, StrictSerializer, serializers.ModelSerializ
         if options is not None:
             service.options.all().delete()
             self._save_options(service, options)
+        self._save_gallery(service, uploads, removals)
         if previous and previous.name != service.image.name:
             transaction.on_commit(lambda: previous.storage.delete(previous.name), robust=True)
         return service
+
+    @staticmethod
+    def _save_gallery(service, uploads, removals):
+        if not uploads and not removals:
+            return
+        existing = {item.pk: item for item in service.gallery_images.all()}
+        slots = {item.slot for pk, item in existing.items() if pk not in removals}
+        service.gallery_images.filter(pk__in=removals).delete()
+        for pk in removals:
+            file = existing[pk].image
+            transaction.on_commit(lambda image=file: image.storage.delete(image.name), robust=True)
+        free_slots = (slot for slot in range(1, MAX_GALLERY_IMAGES + 1) if slot not in slots)
+        for slot, image in zip(free_slots, uploads):
+            ServiceImage.objects.create(service=service, image=image, slot=slot)
 
     @staticmethod
     def _save_options(service, options):

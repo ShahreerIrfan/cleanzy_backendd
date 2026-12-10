@@ -64,7 +64,7 @@ class ServiceUploadView(CatalogAdminView):
 
 
 class ServiceList(ServiceUploadView, generics.ListCreateAPIView):
-    queryset = Service.objects.prefetch_related(Prefetch("options", queryset=ServiceAddOn.objects.select_related("add_on")))
+    queryset = Service.objects.prefetch_related("gallery_images", Prefetch("options", queryset=ServiceAddOn.objects.select_related("add_on")))
     serializer_class = ServiceSerializer
 
 
@@ -107,7 +107,7 @@ class PublicCatalog(generics.ListAPIView):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = CatalogServiceSerializer
-    queryset = Service.objects.filter(Q(category__isnull=True) | Q(category__is_active=True), is_active=True).select_related("category").prefetch_related(Prefetch(
+    queryset = Service.objects.filter(Q(category__isnull=True) | Q(category__is_active=True), is_active=True).select_related("category").prefetch_related("gallery_images", Prefetch(
         "options", queryset=ServiceAddOn.objects.filter(is_active=True, add_on__is_active=True).select_related("add_on"),
     ))
 

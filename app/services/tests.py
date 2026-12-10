@@ -127,3 +127,36 @@ class CatalogTests(APITestCase):
             self.assertEqual(removed.data["image_url"], "")
             self.client.patch(f"/api/admin/service-categories/{category_id}/", {"is_active": False}, format="json", **origin)
             self.assertEqual(self.client.get("/api/services/pack-and-move/").status_code, 404)
+
+    def test_service_gallery_limit_public_visibility_and_removal(self):
+        self.login(User.Role.SUPER_ADMIN)
+        origin = {"HTTP_ORIGIN": settings.APP_ORIGIN}
+        payload = {"name": "Gallery clean", "base_price": "100.00", "duration_minutes": 120}
+        original = BytesIO()
+        Image.new("RGB", (100, 60), "green").save(original, "PNG")
+
+        def photos(count):
+            return [SimpleUploadedFile(f"photo-{i}.png", original.getvalue()) for i in range(count)]
+
+        with TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            created = self.client.post("/api/admin/services/", {
+                "payload": json.dumps(payload), "gallery": photos(6),
+            }, format="multipart", **origin)
+            self.assertEqual(created.status_code, 201, created.data)
+            self.assertEqual(len(created.data["gallery"]), 6)
+            first, second = created.data["gallery"][:2]
+            url = f"/api/admin/services/{created.data['id']}/"
+            public = "/api/services/gallery-clean/"
+            self.assertEqual(self.client.get(public).data["gallery"], created.data["gallery"])
+            too_many = self.client.patch(url, {"payload": "{}", "gallery": photos(1)}, format="multipart", **origin)
+            self.assertEqual(too_many.status_code, 400)
+            alien = self.client.patch(url, {"remove_gallery": [first["id"] + 1000]}, format="json", **origin)
+            self.assertEqual(alien.status_code, 400)
+            with self.captureOnCommitCallbacks(execute=True):
+                replaced = self.client.patch(url, {
+                    "payload": json.dumps({"remove_gallery": [first["id"]]}), "gallery": photos(1),
+                }, format="multipart", **origin)
+            self.assertEqual(replaced.status_code, 200, replaced.data)
+            self.assertEqual(len(replaced.data["gallery"]), 6)
+            self.assertEqual(replaced.data["gallery"][0], second)
+            self.assertNotIn(first, replaced.data["gallery"])
