@@ -84,6 +84,8 @@ class LoginView(AuthView):
             return Response({"challenge_id": challenge.pk, "method": "totp"}, status=status.HTTP_202_ACCEPTED)
         if request.headers.get("Origin") or request.headers.get("Referer"):
             AdminLoginAudit.objects.create(user=None, ip_address=client_ip(request), outcome="unknown_admin")
+        if valid and user.role == User.Role.CUSTOMER and not settings.CLEENZY_OTP_ENABLED:
+            return session_response(user)
         if not valid or user.role != User.Role.CLEANER:
             raise exceptions.AuthenticationFailed()
         if not eligible_for_session(user):

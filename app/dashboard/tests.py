@@ -20,7 +20,11 @@ class AdminOverviewTests(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION="Bearer " + issue_tokens(customer)["access"])
         self.assertEqual(self.client.get(path).status_code, 403)
         self.client.credentials(HTTP_AUTHORIZATION="Bearer " + issue_tokens(admin)["access"])
-        self.assertEqual(self.client.get(path).json(), {"customers": 1, "active_cleaners": 1})
+        initial = self.client.get(path).json()
+        self.assertEqual(initial["customers"], 1)
+        self.assertEqual(initial["active_cleaners"], 1)
+        self.assertEqual(initial["total_bookings"], 0)
+        self.assertEqual(initial["recent_bookings"], [])
         profile.is_online = False
         profile.save(update_fields=["is_online"])
-        self.assertEqual(self.client.get(path).json(), {"customers": 1, "active_cleaners": 0})
+        self.assertEqual(self.client.get(path).json()["active_cleaners"], 0)

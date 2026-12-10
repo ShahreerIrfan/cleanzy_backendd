@@ -1,0 +1,112 @@
+from datetime import timedelta
+from uuid import uuid4
+
+from django.conf import settings
+from django.utils import timezone
+from rest_framework.test import APITestCase
+
+from app.accounts.models import CleanerProfile, CleanerVerification, User
+from app.accounts.services import issue_tokens
+from app.services.models import Service
+
+from .models import Booking, Provider, Variant
+
+
+class BookingDispatchTests(APITestCase):
+    def setUp(self):
+        self.customer = User.objects.create_user(email="buyer@example.com", password="booking-test-123", first_name="Buyer")
+        self.admin = User.objects.create_user(email="admin@example.com", role=User.Role.SUPER_ADMIN)
+        self.first = self.provider("first@example.com", crew=3)
+        self.second = self.provider("second@example.com", crew=2)
+        service = Service.objects.create(name="Clean", slug="clean", base_price=100, duration_minutes=120,
+                                         checklist=[{"title": "Kitchen", "items": ["Counters"]}])
+        self.clean = Variant.objects.create(service=service, name="Condo", kind=Variant.Kind.CLEANING,
+                                            price=100, payout=70, duration_minutes=120, is_active=True)
+        self.move = Variant.objects.create(service=service, name="Moving", kind=Variant.Kind.MOVING,
+                                            price=549, duration_minutes=180, crew_size=3, is_active=True)
+
+    def provider(self, email, crew):
+        user = User.objects.create_user(email=email, role=User.Role.CLEANER)
+        profile = CleanerProfile.objects.create(user=user, approval_status=CleanerProfile.Status.APPROVED)
+        CleanerVerification.objects.create(
+            cleaner=profile, check_type=CleanerVerification.Check.BACKGROUND_CHECK,
+            status=CleanerVerification.Status.VERIFIED,
+        )
+        Provider.objects.create(cleaner=profile, zones=["toronto", "york"], cleaning=True, truck=True, crew_size=crew)
+        return user
+
+    def login(self, user):
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {issue_tokens(user)['access']}")
+
+    def post(self, path, data):
+        return self.client.post(path, data, format="json", HTTP_ORIGIN=settings.APP_ORIGIN)
+
+    def action(self, pk, action, **kwargs):
+        return self.post(f"/api/bookings/{pk}/action/", {"action": action, **kwargs})
+
+    def booking(self, variant, **extra):
+        return {
+            "request_key": str(uuid4()), "variant": variant.pk, "zone": "toronto",
+            "address": "Private address", "scheduled_at": (timezone.now() + timedelta(days=8)).isoformat(),
+            **extra,
+        }
+
+    def test_cleaning_quote_dispatch_privacy_and_completion(self):
+        self.login(self.customer)
+        payload = self.booking(self.clean)
+        estimate = self.post("/api/bookings/quote/", payload)
+        self.assertEqual(estimate.data["subtotal"], "100.00")
+        request = self.post("/api/bookings/", {**payload, "expected_subtotal": "100.00"})
+        self.assertEqual(request.status_code, 201, request.data)
+        self.assertEqual(self.post("/api/bookings/", payload).status_code, 200)
+        self.assertEqual(Booking.objects.count(), 1)
+        pk = request.data["id"]
+        self.assertEqual(request.data["status"], "offered")
+        self.login(self.first)
+        offer = self.client.get("/api/bookings/").data[0]
+        self.assertNotIn("address", offer)
+        self.assertNotIn("customer_name", offer)
+        self.assertNotIn("subtotal", offer)
+        assigned = self.action(pk, "accept")
+        self.assertEqual(assigned.data["address"], "Private address")
+        self.login(self.second)
+        self.assertEqual(self.action(pk, "accept").status_code, 404)
+        self.login(self.first)
+        self.assertEqual(self.action(pk, "advance").data["status"], "en_route")
+        self.assertTrue(self.action(pk, "help").data["help_requested_at"])
+        self.assertEqual(self.action(pk, "advance").data["status"], "active")
+        self.assertEqual(self.action(pk, "advance").status_code, 400)
+        self.assertEqual(self.action(pk, "advance", completed=[0]).data["status"], "complete")
+
+    def test_moving_review_approval_and_truck_crew_eligibility(self):
+        self.login(self.customer)
+        request = self.post("/api/bookings/", self.booking(
+            self.move, destination="Drop-off", destination_zone="york", distance_km="14.00",
+        ))
+        self.assertEqual(request.status_code, 201, request.data)
+        self.assertEqual(request.data["subtotal"], "553.00")
+        self.assertEqual(request.data["status"], "review")
+        pk = request.data["id"]
+        self.assertEqual(self.action(pk, "release", payout="400.00").status_code, 403)
+        self.login(self.admin)
+        self.assertEqual(self.action(pk, "release", payout="400.00", adjustment="20.00", reason="Materials").data["status"], "approval")
+        self.login(self.customer)
+        self.assertEqual(self.action(pk, "approve").data["status"], "offered")
+        self.login(self.second)
+        self.assertEqual(self.client.get("/api/bookings/").data, [])
+        self.login(self.first)
+        self.assertEqual(len(self.client.get("/api/bookings/").data), 1)
+        self.action(pk, "accept")
+        for state in ("en_route", "active", "in_transit", "complete"):
+            self.assertEqual(self.action(pk, "advance").data["status"], state)
+
+    def test_rejects_short_notice_and_blocks_unverified_provider(self):
+        CleanerVerification.objects.filter(cleaner__user=self.first).delete()
+        self.login(self.customer)
+        too_soon = (timezone.now() + timedelta(days=2)).isoformat()
+        self.assertEqual(self.post("/api/bookings/", self.booking(self.clean, scheduled_at=too_soon)).status_code, 400)
+        self.assertEqual(self.post("/api/bookings/", self.booking(self.clean, expected_subtotal="80.00")).status_code, 409)
+        confirmed = self.post("/api/bookings/", self.booking(self.clean))
+        self.assertEqual(confirmed.status_code, 201)
+        self.login(self.first)
+        self.assertEqual(self.client.get("/api/bookings/").data, [])

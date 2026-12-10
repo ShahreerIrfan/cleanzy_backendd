@@ -122,6 +122,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'app.accounts.apps.AccountsConfig',
     'app.services',
+    'app.bookings',
 ]
 
 MIDDLEWARE = [
