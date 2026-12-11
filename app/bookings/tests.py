@@ -218,3 +218,50 @@ class BookingDispatchTests(APITestCase):
         self.login(self.customer)
         self.assertEqual(self.client.get(f"/api/admin/bookings/{slug}/").status_code, 403)
         self.assertNotIn("Staff only", str(self.client.get("/api/bookings/").data))
+
+    def test_direct_assignment_admin_transitions_and_inbox(self):
+        self.login(self.customer)
+        pk = self.post("/api/bookings/", self.booking(self.clean)).data["id"]
+        provider = self.first.cleaner_profile.dispatch.pk
+        self.assertEqual(self.action(pk, "assign", provider=provider, manual=True, reason="Phone confirmed").status_code, 403)
+        self.login(self.admin)
+        self.assertEqual(self.action(pk, "assign", provider=provider, manual=True).status_code, 400)
+        self.assertEqual(self.action(pk, "assign", provider=provider).status_code, 409)
+        result = self.action(pk, "assign", provider=provider, manual=True, reason="Phone confirmed")
+        self.assertEqual(result.data["status"], "assigned")
+        self.assertEqual(self.action(pk, "admin_status", target_status="complete", reason="Skipped").status_code, 409)
+        self.assertEqual(self.action(pk, "message", recipient="cleaner", note="Please use the service entrance.").status_code, 200)
+        for status in ("en_route", "active", "complete"):
+            self.assertEqual(self.action(pk, "admin_status", target_status=status, reason="Confirmed with cleaner").data["status"], status)
+        self.assertFalse(BookingAssignment.objects.filter(booking_id=pk, ended_at__isnull=True).exists())
+        self.login(self.first)
+        messages = self.client.get("/api/bookings/inbox/").data
+        original = next(item for item in messages if item["body"] == "Please use the service entrance.")
+        self.assertEqual(self.post("/api/bookings/inbox/", {"reply_to": original["id"], "body": "Understood."}).status_code, 200)
+        result = self.post("/api/bookings/inbox/", {"read_all": True})
+        self.assertTrue(all(item["read_at"] for item in result.data))
+        self.login(self.second)
+        self.assertNotIn("Please use the service entrance.", str(self.client.get("/api/bookings/inbox/").data))
+        self.assertEqual(self.post("/api/bookings/inbox/", {"reply_to": original["id"], "body": "Unauthorized."}).status_code, 404)
+        self.login(self.admin)
+        self.assertIn("Understood.", str(self.client.get(f"/api/admin/bookings/{pk}/messages/").data))
+
+    def test_requote_and_finance_records_preserve_totals(self):
+        self.login(self.customer)
+        pk = self.post("/api/bookings/", self.booking(self.clean)).data["id"]
+        self.login(self.admin)
+        revision = self.action(pk, "revise_quote", variant=self.clean.pk, add_ons=[], adjustment="10.00", reason="Additional work")
+        self.assertEqual(revision.data["status"], "approval")
+        self.assertEqual(revision.data["subtotal"], "110.00")
+        self.login(self.customer)
+        self.assertEqual(self.action(pk, "approve").data["status"], "offered")
+        self.login(self.admin)
+        self.assertEqual(self.action(pk, "set_tax", tax="10.00").data["finance"]["total"], "120.00")
+        fields = {"transaction_kind": "payment", "transaction_reference": "cash-1", "amount": "120.00"}
+        for _ in range(2):
+            self.assertEqual(self.action(pk, "record_transaction", **fields).data["finance"]["paid"], "120.00")
+        self.assertEqual(self.action(pk, "record_transaction", transaction_kind="refund", transaction_reference="refund-1",
+                                     amount="130.00").status_code, 400)
+        self.assertEqual(self.action(pk, "record_transaction", transaction_kind="refund", transaction_reference="refund-1",
+                                     amount="20.00").data["finance"]["refunded"], "20.00")
+        self.assertEqual(self.action(pk, "revise_quote", variant=self.clean.pk, add_ons=[], reason="Too late").status_code, 409)

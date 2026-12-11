@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from decimal import Decimal
 
 from rest_framework import serializers
 
@@ -6,7 +7,7 @@ from app.accounts.serializers import StrictSerializer
 
 from app.services.models import Service
 
-from .models import Booking, Provider, Variant, Zone
+from .models import Booking, BookingTransaction, Provider, Variant, Zone
 
 
 class VariantSerializer(StrictSerializer, serializers.ModelSerializer):
@@ -83,6 +84,7 @@ class BookingAction(StrictSerializer):
     action = serializers.ChoiceField(choices=(
         "release", "approve", "dispatch", "assign", "accept", "decline", "advance", "cancel",
         "help", "resolve_help", "reschedule", "unassign", "withdraw", "edit_details", "add_note",
+        "admin_status", "revise_quote", "message", "set_tax", "record_transaction",
     ))
     provider = serializers.IntegerField(required=False, min_value=1)
     payout = serializers.DecimalField(max_digits=9, decimal_places=2, min_value=0, required=False)
@@ -91,15 +93,42 @@ class BookingAction(StrictSerializer):
     completed = serializers.ListField(child=serializers.IntegerField(min_value=0), required=False, max_length=240)
     scheduled_at = serializers.DateTimeField(required=False)
     address = serializers.CharField(max_length=240, required=False)
-    destination = serializers.CharField(max_length=240, required=False)
+    destination = serializers.CharField(max_length=240, required=False, allow_blank=True)
     notes = serializers.CharField(max_length=500, allow_blank=True, required=False)
     note = serializers.CharField(max_length=1000, required=False)
+    manual = serializers.BooleanField(required=False, default=False)
+    target_status = serializers.ChoiceField(choices=Booking.Status.choices, required=False)
+    recipient = serializers.ChoiceField(choices=("customer", "cleaner"), required=False)
+    customer_email = serializers.EmailField(required=False, max_length=254)
+    variant = serializers.IntegerField(min_value=1, required=False)
+    add_ons = serializers.ListField(child=serializers.IntegerField(min_value=1), max_length=40, required=False)
+    zone = serializers.ChoiceField(choices=Zone.choices, required=False)
+    destination_zone = serializers.ChoiceField(choices=Zone.choices, required=False, allow_blank=True)
+    distance_km = serializers.DecimalField(max_digits=7, decimal_places=2, min_value=0, required=False, allow_null=True)
+    tax = serializers.DecimalField(max_digits=13, decimal_places=2, min_value=0, required=False)
+    transaction_kind = serializers.ChoiceField(choices=BookingTransaction.Kind.choices, required=False)
+    amount = serializers.DecimalField(max_digits=13, decimal_places=2, min_value=Decimal("0.01"), required=False)
+    transaction_reference = serializers.CharField(max_length=120, required=False)
 
     def validate(self, attrs):
-        required = {"assign": "provider", "reschedule": "scheduled_at", "edit_details": "address", "add_note": "note"}.get(attrs["action"])
-        if required and required not in attrs:
-            raise serializers.ValidationError({required: "This field is required."})
+        action = attrs["action"]
+        required = {
+            "assign": ("provider",), "reschedule": ("scheduled_at",), "edit_details": ("address",),
+            "add_note": ("note",), "admin_status": ("target_status", "reason"),
+            "revise_quote": ("variant", "add_ons", "reason"), "message": ("recipient", "note"),
+            "set_tax": ("tax",), "record_transaction": ("transaction_kind", "amount", "transaction_reference"),
+        }.get(action, ())
+        missing = {key: "This field is required." for key in required if key not in attrs or attrs[key] == ""}
+        if missing:
+            raise serializers.ValidationError(missing)
+        if action == "assign" and attrs["manual"] and not attrs.get("reason"):
+            raise serializers.ValidationError({"reason": "A reason is required for direct assignment."})
         return attrs
+
+
+class BookingReply(StrictSerializer):
+    reply_to = serializers.IntegerField(min_value=1)
+    body = serializers.CharField(max_length=1000)
 
 
 class AdminBookingQuery(StrictSerializer):

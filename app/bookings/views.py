@@ -18,9 +18,9 @@ from app.accounts.permissions import IsPortalAdmin
 from app.services.models import ServiceAddOn
 from app.services.views import CatalogAdminView, ManageCatalog
 
-from .models import Booking, Provider, ProviderAvailability, ProviderService, Variant
-from .serializers import AdminBookingQuery, AvailabilityWindows, BookingAction, BookingRequest, ProviderSerializer, VariantSerializer
-from .services import admin_booking_history, booking_data, booking_summary, build_quote, change_booking, create_booking, total, visible_bookings
+from .models import Booking, BookingMessage, Provider, ProviderAvailability, ProviderService, Variant
+from .serializers import AdminBookingQuery, AvailabilityWindows, BookingAction, BookingReply, BookingRequest, ProviderSerializer, VariantSerializer
+from .services import MANAGERS, admin_booking_history, booking_data, booking_summary, build_quote, change_booking, create_booking, total, visible_bookings
 
 
 TORONTO = ZoneInfo("America/Toronto")
@@ -91,7 +91,55 @@ class AdminBookingDetail(CatalogAdminView, APIView):
         booking = (queryset.filter(pk=booking_id) if booking_id else queryset.filter(reference=reference)).first()
         if booking is None:
             raise exceptions.NotFound()
-        return Response(booking_data(booking, request.user))
+        return Response(booking_data(booking, request.user, operations=True))
+
+
+def message_payload(row):
+    return {
+        "id": row.pk, "booking": row.booking.reference, "body": row.body, "at": row.created_at, "read_at": row.read_at,
+        "sender": (row.sender.get_full_name() or row.sender.email or "Cleenzy Admin") if row.sender else "Cleenzy",
+        "recipient": {User.Role.CUSTOMER: "Customer", User.Role.CLEANER: "Cleaner"}.get(row.recipient.role, "Admin"),
+        "can_reply": bool(row.sender_id and row.sender.role in MANAGERS and row.recipient.role not in MANAGERS),
+    }
+
+
+class BookingInbox(CatalogAdminView, APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        queryset = BookingMessage.objects.filter(recipient=request.user).select_related("booking", "sender", "recipient")
+        return Response([message_payload(row) for row in queryset[:100]])
+
+    def post(self, request):
+        if request.data == {"read_all": True}:
+            BookingMessage.objects.filter(recipient=request.user, read_at__isnull=True).update(read_at=timezone.now())
+        else:
+            serializer = BookingReply(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            original = BookingMessage.objects.filter(
+                pk=serializer.validated_data["reply_to"], recipient=request.user,
+                sender__role__in=MANAGERS, sender__is_active=True,
+            ).first()
+            if original is None or request.user.role not in {User.Role.CUSTOMER, User.Role.CLEANER}:
+                raise exceptions.NotFound()
+            BookingMessage.objects.create(
+                booking_id=original.booking_id, sender=request.user, recipient_id=original.sender_id,
+                body=serializer.validated_data["body"],
+            )
+        return self.get(request)
+
+
+class AdminBookingMessages(CatalogAdminView, APIView):
+    permission_classes = [IsAuthenticated, IsPortalAdmin]
+
+    def get(self, request, booking_id):
+        if request.user.role not in MANAGERS:
+            raise exceptions.PermissionDenied()
+        booking = visible_bookings(request.user).filter(pk=booking_id).first()
+        if booking is None:
+            raise exceptions.NotFound()
+        return Response([message_payload(row) for row in booking.messages.filter(sender__isnull=False)
+                         .select_related("sender", "booking", "recipient")[:100]])
 
 
 class AdminBookingHistory(CatalogAdminView, APIView):
@@ -169,7 +217,7 @@ class Action(CatalogAdminView, APIView):
         serializer = BookingAction(data=request.data)
         serializer.is_valid(raise_exception=True)
         booking = change_booking(request.user, booking_id, serializer.validated_data)
-        return Response(booking_data(booking, request.user))
+        return Response(booking_data(booking, request.user, operations=True))
 
 
 class Availability(CatalogAdminView, APIView):

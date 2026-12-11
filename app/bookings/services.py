@@ -2,13 +2,24 @@ from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, OuterRef, Q, Sum
 from django.utils import timezone
 from rest_framework.exceptions import APIException, NotFound, PermissionDenied, ValidationError
 
 from app.accounts.models import CleanerProfile, CleanerVerification, User
 
-from .models import Booking, BookingAssignment, BookingEvent, Offer, Provider, ProviderAvailability, ProviderService, Variant
+from .models import Booking, BookingAssignment, BookingEvent, BookingMessage, BookingSettlement, BookingTransaction, Offer, Provider, ProviderAvailability, ProviderService, Variant
+
+MANAGERS = {User.Role.SUPER_ADMIN, User.Role.OPERATIONS}
+EDITABLE_STATES = {Booking.Status.REVIEW, Booking.Status.APPROVAL, Booking.Status.OFFERED, Booking.Status.ASSIGNED}
+ACTIVE_STATES = {Booking.Status.EN_ROUTE, Booking.Status.ACTIVE, Booking.Status.IN_TRANSIT}
+
+
+def notify(booking, recipients, body, actor=None):
+    BookingMessage.objects.bulk_create([
+        BookingMessage(booking=booking, recipient_id=recipient, body=body, sender=actor)
+        for recipient in set(recipients) - {None}
+    ])
 
 
 class BookingConflict(APIException):
@@ -46,6 +57,8 @@ def eligible_providers(booking):
 
 def dispatch(booking):
     providers = eligible_providers(booking)
+    known = set(booking.offers.values_list("provider_id", flat=True))
+    reopened = set(booking.offers.filter(status=Offer.Status.CLOSED, responded_at__isnull=True).values_list("provider_id", flat=True))
     Offer.objects.bulk_create(
         [Offer(booking=booking, provider=provider) for provider in providers],
         ignore_conflicts=True,
@@ -54,6 +67,8 @@ def dispatch(booking):
         provider_id__in=[provider.pk for provider in providers], status=Offer.Status.CLOSED,
         responded_at__isnull=True,
     ).update(status=Offer.Status.PENDING)
+    notify(booking, [p.cleaner.user_id for p in providers if p.pk not in known or p.pk in reopened],
+           f"New booking offer for {booking.reference.upper()}. Check your job inbox.")
 
 
 def record_event(booking, actor, event_type, previous="", reason=""):
@@ -126,6 +141,7 @@ def create_booking(customer, fields):
         "ends_at": scheduled + timedelta(minutes=duration), "emergency": fields["emergency"], "notes": fields.get("notes", ""),
         "status": Booking.Status.REVIEW if review else Booking.Status.OFFERED,
         "subtotal": total(lines), "payout": variant.payout, "price_lines": lines,
+        "selected_add_ons": list(dict.fromkeys(fields["add_ons"])),
         "checklist": variant.service.checklist if variant.kind == Variant.Kind.CLEANING else [],
     })
     if created:
@@ -139,14 +155,15 @@ def close_assignment(booking, reason):
     booking.assignments.filter(ended_at__isnull=True).update(ended_at=timezone.now(), end_reason=reason)
 
 
-def assign(booking, provider_id, actor, reason):
+def assign(booking, provider_id, actor, reason, *, manual=False):
     if booking.provider_id is not None and booking.provider_id == provider_id:
         return
     provider = Provider.objects.select_for_update().filter(pk=provider_id).first()
     offer = booking.offers.filter(provider=provider, status=Offer.Status.ACCEPTED).first() if provider else None
-    if not offer or provider.pk not in {item.pk for item in eligible_providers(booking)}:
+    if not provider or (not offer and not manual) or provider.pk not in {item.pk for item in eligible_providers(booking)}:
         raise BookingConflict()
     previous = booking.status
+    former = booking.provider.cleaner.user_id if booking.provider_id else None
     close_assignment(booking, reason or "Reassigned")
     booking.provider = provider
     booking.status = Booking.Status.ASSIGNED
@@ -157,6 +174,77 @@ def assign(booking, provider_id, actor, reason):
     )
     booking.offers.filter(status=Offer.Status.PENDING).update(status=Offer.Status.CLOSED)
     record_event(booking, actor, "reassigned" if previous == Booking.Status.ASSIGNED else "assigned", previous, reason)
+    notify(booking, [booking.customer_id, provider.cleaner.user_id, former],
+           f"Cleaner assignment changed for {booking.reference.upper()}. View the booking for details.")
+
+
+def advance_to(booking):
+    state = Booking.Status
+    transitions = {state.ASSIGNED: state.EN_ROUTE, state.EN_ROUTE: state.ACTIVE}
+    if booking.kind == Variant.Kind.MOVING:
+        transitions.update({state.ACTIVE: state.IN_TRANSIT, state.IN_TRANSIT: state.COMPLETE})
+    else:
+        transitions[state.ACTIVE] = state.COMPLETE
+    return transitions.get(booking.status)
+
+
+def admin_transitions(booking):
+    state = Booking.Status
+    options = []
+    if booking.status in EDITABLE_STATES or booking.status in ACTIVE_STATES:
+        options.append(state.CANCELLED)
+    if booking.status == state.CANCELLED:
+        options.append(state.REVIEW)
+    if booking.status == state.APPROVAL and booking.payout is not None and booking.scheduled_at > timezone.now():
+        options.insert(0, state.OFFERED)
+    if booking.provider_id and (next_status := advance_to(booking)):
+        options.insert(0, next_status)
+    return [{"value": value, "label": value.label} for value in options]
+
+
+def finance_data(booking):
+    amounts = {row["kind"]: row["total"] for row in booking.transactions.values("kind").annotate(total=Sum("amount"))}
+    tax = getattr(getattr(booking, "settlement", None), "tax", None)
+    return {
+        "tax": str(tax) if tax is not None else None,
+        "total": str(booking.subtotal + tax) if tax is not None else None,
+        "paid": f'{amounts.get("payment", Decimal(0)):.2f}',
+        "refunded": f'{amounts.get("refund", Decimal(0)):.2f}',
+        "paid_out": f'{amounts.get("payout", Decimal(0)):.2f}',
+        "transactions": [{"kind": row.kind, "amount": str(row.amount), "reference": row.reference, "at": row.created_at}
+                         for row in booking.transactions.all()[:100]],
+    }
+
+
+def manage_finance(booking, user, fields):
+    action = fields["action"]
+    if action == "set_tax":
+        if booking.transactions.exists():
+            raise BookingConflict()
+        BookingSettlement.objects.update_or_create(booking=booking, defaults={"tax": fields["tax"]})
+        record_event(booking, user, action, booking.status)
+        return
+    kind, amount, reference = fields["transaction_kind"], fields["amount"], fields["transaction_reference"]
+    existing = booking.transactions.filter(kind=kind, reference=reference).first()
+    if existing:
+        if existing.amount != amount:
+            raise BookingConflict()
+        return
+    data = finance_data(booking)
+    if kind == "payment":
+        if data["total"] is None or booking.status in {Booking.Status.CANCELLED, Booking.Status.REVIEW, Booking.Status.APPROVAL}:
+            raise BookingConflict()
+        available = Decimal(data["total"]) - Decimal(data["paid"]) + Decimal(data["refunded"])
+    elif kind == "refund":
+        available = Decimal(data["paid"]) - Decimal(data["refunded"])
+    else:
+        if booking.status != Booking.Status.COMPLETE or booking.payout is None or not booking.provider_id:
+            raise BookingConflict()
+        available = booking.payout - Decimal(data["paid_out"])
+    if amount > available:
+        raise ValidationError("Transaction exceeds the outstanding amount.")
+    BookingTransaction.objects.create(booking=booking, kind=kind, amount=amount, reference=reference, recorded_by=user)
+    record_event(booking, user, f"record_{kind}", booking.status, reference)
 
 
 def visible_bookings(user):
@@ -196,7 +284,7 @@ def booking_summary(booking, user):
     return data
 
 
-def booking_data(booking, user):
+def booking_data(booking, user, *, operations=False):
     customer = user.role == User.Role.CUSTOMER
     provider = user.role == User.Role.CLEANER
     assigned = booking.provider_id is not None and booking.provider.cleaner.user_id == user.pk
@@ -248,6 +336,19 @@ def booking_data(booking, user):
                     ),
                     provider_photo=cleaner.profile_photo,
                 )
+    if operations and user.role in MANAGERS:
+        manual = eligible_providers(booking) if (
+            booking.status in {Booking.Status.OFFERED, Booking.Status.ASSIGNED}
+            and booking.scheduled_at > timezone.now()
+        ) else []
+        data.update(
+            manual_candidates=[{"id": p.pk, "name": p.cleaner.user.get_full_name() or p.cleaner.user.email or f"Cleaner {p.pk}"}
+                               for p in manual if p.pk != booking.provider_id],
+            status_options=admin_transitions(booking), finance=finance_data(booking),
+            variant_id=booking.variant_id, add_on_ids=booking.selected_add_ons,
+            destination_zone=booking.destination_zone,
+            distance_km=str(booking.distance_km) if booking.distance_km is not None else None,
+        )
     return data
 
 
@@ -267,6 +368,50 @@ def admin_booking_history(booking):
     }
 
 
+def reset_dispatch(booking, reason):
+    close_assignment(booking, reason)
+    booking.provider = None
+    booking.offers.exclude(status=Offer.Status.DECLINED).update(
+        status=Offer.Status.CLOSED, responded_at=None,
+    )
+
+
+def revise_quote(booking, user, fields):
+    if booking.transactions.exists() or booking.status not in EDITABLE_STATES:
+        raise BookingConflict()
+    variant, lines, duration = build_quote({
+        **fields, "variant": fields.get("variant", booking.variant_id),
+        "destination": fields.get("destination", booking.destination),
+        "destination_zone": fields.get("destination_zone", booking.destination_zone),
+        "distance_km": fields.get("distance_km", booking.distance_km),
+    })
+    subtotal = total(lines)
+    payout = fields.get("payout", variant.payout)
+    if payout is not None and payout > subtotal:
+        raise ValidationError("Payout cannot exceed the booking subtotal.")
+    if "adjustment" in fields:
+        lines.append(line(fields["reason"], fields["adjustment"]))
+        subtotal = total(lines)
+    previous = booking.status
+    former = booking.provider.cleaner.user_id if booking.provider_id else None
+    reset_dispatch(booking, "Quote revised")
+    booking.variant = variant
+    booking.package_name = f"{variant.service.name} · {variant.name}"
+    booking.kind, booking.crew_size = variant.kind, variant.crew_size
+    booking.ends_at = booking.scheduled_at + timedelta(minutes=duration)
+    booking.subtotal, booking.payout, booking.price_lines = subtotal, payout, lines
+    booking.selected_add_ons = list(dict.fromkeys(fields["add_ons"]))
+    booking.checklist = variant.service.checklist if variant.kind == Variant.Kind.CLEANING else []
+    booking.status = Booking.Status.APPROVAL if payout is not None else Booking.Status.REVIEW
+    for key in ("zone", "address", "destination", "destination_zone", "distance_km"):
+        if key in fields:
+            setattr(booking, key, fields[key])
+    booking.save()
+    BookingSettlement.objects.filter(booking=booking).delete()
+    record_event(booking, user, "quote_revised", previous, fields["reason"])
+    notify(booking, [booking.customer_id, former], f"Quote updated for {booking.reference.upper()}. Check the booking for details.")
+
+
 @transaction.atomic
 def change_booking(user, booking_id, fields):
     # Scope the lookup first, then lock the single booking row.
@@ -275,30 +420,54 @@ def change_booking(user, booking_id, fields):
     booking = Booking.objects.select_for_update().get(pk=booking_id)
     action = fields["action"]
     previous = booking.status
+    previous_cleaner = booking.provider.cleaner.user_id if booking.provider_id else None
     state = Booking.Status
-    admin = user.role in {User.Role.SUPER_ADMIN, User.Role.OPERATIONS}
+    admin = user.role in MANAGERS
     customer = booking.customer_id == user.pk
     assigned = booking.provider_id is not None and booking.provider.cleaner.user_id == user.pk
 
-    if action in {"release", "dispatch", "assign", "reschedule", "unassign", "edit_details", "add_note"} and not admin:
+    if action in {"release", "dispatch", "assign", "reschedule", "unassign", "edit_details", "add_note",
+                  "admin_status", "revise_quote", "message", "set_tax", "record_transaction", "resolve_help"} and not admin:
         raise PermissionDenied()
     if action in {"advance", "help"} and not assigned:
         raise PermissionDenied()
     if action == "approve" and not customer:
         raise PermissionDenied()
 
+    if action in {"set_tax", "record_transaction"}:
+        manage_finance(booking, user, fields)
+        return booking
+    if action == "message":
+        recipient = booking.customer_id if fields["recipient"] == "customer" else (
+            booking.provider.cleaner.user_id if booking.provider_id else None
+        )
+        if not recipient:
+            raise BookingConflict()
+        notify(booking, [recipient], fields["note"], actor=user)
+        record_event(booking, user, "message_sent", previous, "Customer" if fields["recipient"] == "customer" else "Cleaner")
+        return booking
+    if action == "revise_quote":
+        revise_quote(booking, user, fields)
+        return booking
     if action == "add_note":
         record_event(booking, user, "note", previous, fields["note"])
         return booking
     if action == "edit_details" and booking.status in {state.REVIEW, state.APPROVAL, state.OFFERED, state.ASSIGNED}:
-        if "destination" in fields and booking.kind != Variant.Kind.MOVING:
-            raise ValidationError("Only moving bookings have a destination.")
+        if "destination" in fields and (booking.kind != Variant.Kind.MOVING or not fields["destination"]):
+            raise ValidationError("Enter a valid moving destination.")
         fields_to_save = {key: fields[key] for key in ("address", "destination", "notes") if key in fields}
+        if "customer_email" in fields:
+            if booking.status != state.REVIEW or booking.transactions.exists():
+                raise BookingConflict()
+            replacement = User.objects.filter(email__iexact=fields["customer_email"], role=User.Role.CUSTOMER, is_active=True).first()
+            if not replacement:
+                raise ValidationError("Select an existing active customer.")
+            fields_to_save["customer"] = replacement
         if any(getattr(booking, key) != value for key, value in fields_to_save.items()):
             for key, value in fields_to_save.items():
                 setattr(booking, key, value)
             booking.save(update_fields=list(fields_to_save))
-            record_event(booking, user, "edited", previous, "Service address or booking instructions updated.")
+            record_event(booking, user, "edited", previous, "Booking details updated.")
         return booking
     if action == "release" and booking.status == state.REVIEW and booking.scheduled_at > timezone.now():
         payout = fields.get("payout", booking.payout)
@@ -318,8 +487,24 @@ def change_booking(user, booking_id, fields):
     elif action == "dispatch" and booking.status == state.OFFERED and booking.scheduled_at > timezone.now():
         dispatch(booking)
     elif action == "assign" and booking.status in {state.OFFERED, state.ASSIGNED} and booking.scheduled_at > timezone.now():
-        assign(booking, fields["provider"], user, fields.get("reason", ""))
+        assign(booking, fields["provider"], user, fields.get("reason", ""), manual=fields.get("manual", False))
         return booking
+    elif action == "admin_status":
+        target = fields["target_status"]
+        if target not in {item["value"] for item in admin_transitions(booking)}:
+            raise BookingConflict()
+        former = booking.provider.cleaner.user_id if booking.provider_id else None
+        if target in {state.CANCELLED, state.REVIEW}:
+            reset_dispatch(booking, fields["reason"])
+            booking.offers.exclude(status=Offer.Status.DECLINED).update(status=Offer.Status.CLOSED)
+        if target == state.COMPLETE:
+            close_assignment(booking, "Completed by administrator")
+        booking.status = target
+        if target == state.OFFERED:
+            dispatch(booking)
+        if target in {state.CANCELLED, state.COMPLETE, state.REVIEW}:
+            booking.help_requested_at = None
+        notify(booking, [booking.customer_id, former], f"{booking.reference.upper()} status: {booking.get_status_display()}.")
     elif action in {"accept", "decline"} and user.role == User.Role.CLEANER and booking.status == state.OFFERED and booking.scheduled_at > timezone.now():
         offer = booking.offers.filter(provider__cleaner__user=user).first()
         if not offer or offer.status not in {Offer.Status.PENDING, Offer.Status.ACCEPTED}:
@@ -370,12 +555,7 @@ def change_booking(user, booking_id, fields):
     elif action == "resolve_help" and admin and booking.help_requested_at:
         booking.help_requested_at = None
     elif action == "advance":
-        transitions = {state.ASSIGNED: state.EN_ROUTE, state.EN_ROUTE: state.ACTIVE}
-        if booking.kind == Variant.Kind.MOVING:
-            transitions.update({state.ACTIVE: state.IN_TRANSIT, state.IN_TRANSIT: state.COMPLETE})
-        else:
-            transitions[state.ACTIVE] = state.COMPLETE
-        status = transitions.get(booking.status)
+        status = advance_to(booking)
         if status is None:
             raise BookingConflict()
         if status == state.COMPLETE and booking.kind == Variant.Kind.CLEANING:
@@ -389,4 +569,7 @@ def change_booking(user, booking_id, fields):
         raise BookingConflict()
     booking.save(update_fields=["status", "provider", "subtotal", "payout", "price_lines", "help_requested_at"])
     record_event(booking, user, action, previous, fields.get("reason", ""))
+    if action != "admin_status" and (booking.status != previous or action == "reschedule"):
+        notify(booking, [booking.customer_id, previous_cleaner, booking.provider.cleaner.user_id if booking.provider_id else None],
+               f"{booking.reference.upper()} updated: {booking.get_status_display()}.")
     return booking

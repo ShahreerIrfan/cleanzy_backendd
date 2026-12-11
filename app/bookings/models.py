@@ -80,6 +80,7 @@ class Booking(models.Model):
     checklist = models.JSONField(default=list)
     help_requested_at = models.DateTimeField(null=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    selected_add_ons = models.JSONField(default=list)
 
     class Meta:
         ordering = ["-created_at"]
@@ -167,3 +168,43 @@ class BookingEvent(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+class BookingMessage(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="messages")
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    body = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        indexes = [models.Index(fields=["recipient", "read_at"], name="booking_message_inbox")]
+
+
+class BookingSettlement(models.Model):
+    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name="settlement")
+    tax = models.DecimalField(max_digits=13, decimal_places=2)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class BookingTransaction(models.Model):
+    class Kind(models.TextChoices):
+        PAYMENT = "payment", "Payment"
+        REFUND = "refund", "Refund"
+        PAYOUT = "payout", "Cleaner payout"
+
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="transactions")
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    kind = models.CharField(max_length=7, choices=Kind.choices)
+    amount = models.DecimalField(max_digits=13, decimal_places=2)
+    reference = models.CharField(max_length=120)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["booking", "kind", "reference"], name="unique_booking_transaction_ref"),
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="booking_transaction_positive"),
+        ]
