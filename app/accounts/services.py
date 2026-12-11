@@ -59,7 +59,7 @@ def start_challenge(kind, subject, proof):
         challenge.refresh_from_db()
         now = timezone.now()
         elapsed = (now - challenge.issued_at).total_seconds()
-        if not settings.DEBUG and kind == LoginChallenge.Kind.SMS and challenge.expires_at > now and elapsed < 60:
+        if not settings.DEBUG and kind in {LoginChallenge.Kind.SMS, LoginChallenge.Kind.REG} and challenge.expires_at > now and elapsed < 60:
             raise exceptions.Throttled(wait=60 - elapsed)
         challenge.proof = proof
         challenge.issued_at = now
@@ -135,7 +135,7 @@ def verify_challenge(challenge_id, code, ip):
                     CustomerProfile.objects.get_or_create(user=user)
                 else:
                     user = None
-        else:
+        elif challenge.kind == LoginChallenge.Kind.ADMIN:
             user = User.objects.select_for_update().filter(pk=challenge.subject).first()
             valid = (
                 user and user.is_active and user.role in ADMIN_ROLES
@@ -150,6 +150,8 @@ def verify_challenge(challenge_id, code, ip):
             else:
                 user.last_mfa_step = step
                 user.save(update_fields=["last_mfa_step"])
+        else:
+            return None
 
         if user:
             challenge.consumed = True

@@ -81,6 +81,7 @@ class CleanerProfile(models.Model):
     class Status(models.TextChoices):
         PENDING = "PENDING", "Pending"
         APPROVED = "APPROVED", "Approved"
+        REJECTED = "REJECTED", "Rejected"
         SUSPENDED = "SUSPENDED", "Suspended"
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="cleaner_profile")
@@ -89,6 +90,20 @@ class CleanerProfile(models.Model):
     is_online = models.BooleanField(default=False)
     service_zones = models.JSONField(default=list, blank=True)
     nearby_job_notifications_enabled = models.BooleanField(default=True)
+
+
+class CleanerApplication(models.Model):
+    cleaner = models.OneToOneField(CleanerProfile, on_delete=models.CASCADE, related_name="application")
+    contact_phone = models.CharField(max_length=12)
+    years_experience = models.PositiveSmallIntegerField()
+    experience = models.TextField(max_length=1500)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    reviewed_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_note = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["-submitted_at", "-pk"]
 
 
 class CleanerVerification(models.Model):
@@ -126,6 +141,7 @@ class LoginChallenge(models.Model):
     class Kind(models.TextChoices):
         SMS = "SMS", "SMS"
         ADMIN = "ADMIN", "Admin MFA"
+        REG = "REG", "Customer registration"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     kind = models.CharField(max_length=5, choices=Kind.choices)
