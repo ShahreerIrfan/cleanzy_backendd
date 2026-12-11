@@ -92,20 +92,37 @@ class CleanerRegistrationSerializer(RegistrationSerializer):
 class CleanerApplicationSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="cleaner.user.get_full_name")
     email = serializers.EmailField(source="cleaner.user.email")
-    status = serializers.CharField(source="cleaner.approval_status")
+    status = serializers.SerializerMethodField()
     service_zones = serializers.ListField(source="cleaner.service_zones")
     reviewed_by = serializers.EmailField(source="reviewed_by.email", allow_null=True)
+    profile_photo = serializers.URLField(source="cleaner.profile_photo")
+    checks = serializers.SerializerMethodField()
+    availability_confirmed = serializers.BooleanField(read_only=True)
+    has_truck = serializers.BooleanField(source="cleaner.dispatch.truck", default=False, read_only=True)
+
+    def get_status(self, application):
+        state = application.cleaner.approval_status
+        return "UNDER_REVIEW" if state == "PENDING" and application.review_started_at else state
+
+    def get_checks(self, application):
+        verifications = list(application.cleaner.verifications.all())
+        background = next((record.status for record in verifications if record.check_type == "BACKGROUND_CHECK"), None)
+        return {
+            "documents_submitted": any(record.document_reference for record in verifications),
+            "background": background,
+        }
 
     class Meta:
         model = CleanerApplication
         fields = (
             "id", "name", "email", "status", "service_zones", "contact_phone", "years_experience", "experience",
-            "submitted_at", "reviewed_at", "reviewed_by", "review_note",
+            "submitted_at", "reviewed_at", "reviewed_by", "review_note", "profile_photo", "checks",
+            "availability_confirmed", "has_truck",
         )
 
 
 class CleanerReviewSerializer(StrictSerializer):
-    decision = serializers.ChoiceField(choices=("approve", "reject", "suspend"))
+    decision = serializers.ChoiceField(choices=("start", "approve", "reject", "suspend"))
     note = serializers.CharField(max_length=500, allow_blank=True, default="")
     background_verified = serializers.BooleanField(default=False)
 

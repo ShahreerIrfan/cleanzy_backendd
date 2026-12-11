@@ -98,6 +98,7 @@ class CleanerApplication(models.Model):
     years_experience = models.PositiveSmallIntegerField()
     experience = models.TextField(max_length=1500)
     submitted_at = models.DateTimeField(auto_now_add=True)
+    review_started_at = models.DateTimeField(null=True, blank=True)
     reviewed_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
     reviewed_at = models.DateTimeField(null=True, blank=True)
     review_note = models.CharField(max_length=500, blank=True)

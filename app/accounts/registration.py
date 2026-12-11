@@ -80,6 +80,14 @@ def review_cleaner_application(application_id, reviewer, fields):
     cleaner = CleanerProfile.objects.select_for_update().get(pk=application.cleaner_id)
     decision = fields["decision"]
     states = CleanerProfile.Status
+    if decision == "start":
+        if cleaner.approval_status != states.PENDING:
+            raise RegistrationConflict()
+        if application.review_started_at is None:
+            application.review_started_at = timezone.now()
+            application.save(update_fields=["review_started_at"])
+        application.cleaner = cleaner
+        return application
     valid_states, next_state = {
         "approve": ({states.PENDING, states.SUSPENDED}, states.APPROVED),
         "reject": ({states.PENDING}, states.REJECTED),
