@@ -1,10 +1,12 @@
 from datetime import datetime, time, timedelta
+import re
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import CharField, Q, Value
+from django.db.models.functions import Cast, Concat
 from django.utils import timezone
 from rest_framework import exceptions, generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -18,7 +20,7 @@ from app.services.views import CatalogAdminView, ManageCatalog
 
 from .models import Booking, Provider, ProviderAvailability, ProviderService, Variant
 from .serializers import AdminBookingQuery, AvailabilityWindows, BookingAction, BookingRequest, ProviderSerializer, VariantSerializer
-from .services import admin_booking_history, booking_data, build_quote, change_booking, create_booking, total, visible_bookings
+from .services import admin_booking_history, booking_data, booking_summary, build_quote, change_booking, create_booking, total, visible_bookings
 
 
 TORONTO = ZoneInfo("America/Toronto")
@@ -42,31 +44,52 @@ class AdminBookingQueue(CatalogAdminView, APIView):
         attention = Q(status__in=[Booking.Status.REVIEW, Booking.Status.OFFERED]) | Q(
             help_requested_at__isnull=False,
         ) & ~Q(status__in=[Booking.Status.COMPLETE, Booking.Status.CANCELLED])
-        counts = {"all": queryset.count(), "attention": queryset.filter(attention).count(), "today": queryset.filter(today).count()}
+        in_progress = Q(status__in=[Booking.Status.EN_ROUTE, Booking.Status.ACTIVE, Booking.Status.IN_TRANSIT])
+        counts = {
+            "all": queryset.count(), "attention": queryset.filter(attention).count(),
+            "today": queryset.filter(today).count(), "in_progress": queryset.filter(in_progress).count(),
+        }
         queue = fields["queue"]
         if queue == "attention":
             queryset = queryset.filter(attention).order_by("scheduled_at", "id")
         if queue == "today":
             queryset = queryset.filter(today).order_by("scheduled_at", "id")
+        if queue == "in_progress":
+            queryset = queryset.filter(in_progress).order_by("scheduled_at", "id")
         if "date" in fields:
             queryset = queryset.filter(service_day(fields["date"]))
         for key, parameter in [("status", "status"), ("zone", "zone"), ("service", "variant__service_id"), ("provider", "provider_id")]:
             if key in fields:
                 queryset = queryset.filter(**{parameter: fields[key]})
         if search := fields.get("search"):
-            match = Q(customer__first_name__icontains=search) | Q(customer__last_name__icontains=search) | Q(
-                customer__email__icontains=search,
-            ) | Q(package_name__icontains=search)
+            queryset = queryset.alias(customer_full_name=Concat("customer__first_name", Value(" "), "customer__last_name"))
+            match = Q(customer_full_name__icontains=search) | Q(customer__email__icontains=search) | Q(package_name__icontains=search)
+            if request.user.role in {User.Role.SUPER_ADMIN, User.Role.OPERATIONS}:
+                match |= Q(address__icontains=search)
+            identifier = search.removeprefix("#")
             try:
-                match |= Q(pk=UUID(search))
+                match |= Q(pk=UUID(identifier))
             except ValueError:
-                pass
+                if re.fullmatch(r"[0-9a-fA-F]{8}", identifier):
+                    queryset = queryset.alias(booking_reference=Cast("pk", output_field=CharField()))
+                    match |= Q(booking_reference__istartswith=identifier)
             queryset = queryset.filter(match)
-        page = Paginator(queryset, 20).get_page(fields["page"])
+        page = Paginator(queryset, fields["page_size"]).get_page(fields["page"])
+        serialize = booking_summary if fields["compact"] else booking_data
         return Response({
-            "items": [booking_data(booking, request.user) for booking in page],
+            "items": [serialize(booking, request.user) for booking in page],
             "page": page.number, "pages": page.paginator.num_pages, "total": page.paginator.count, "counts": counts,
         })
+
+
+class AdminBookingDetail(CatalogAdminView, APIView):
+    permission_classes = [IsAuthenticated, IsPortalAdmin]
+
+    def get(self, request, booking_id):
+        booking = visible_bookings(request.user).filter(pk=booking_id).first()
+        if booking is None:
+            raise exceptions.NotFound()
+        return Response(booking_data(booking, request.user))
 
 
 class AdminBookingHistory(CatalogAdminView, APIView):

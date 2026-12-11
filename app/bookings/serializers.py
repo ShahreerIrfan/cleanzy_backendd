@@ -99,7 +99,7 @@ class BookingAction(StrictSerializer):
 
 
 class AdminBookingQuery(StrictSerializer):
-    queue = serializers.ChoiceField(choices=("attention", "all", "today"), default="all")
+    queue = serializers.ChoiceField(choices=("attention", "all", "today", "in_progress"), default="all")
     status = serializers.ChoiceField(choices=Booking.Status.choices, required=False)
     zone = serializers.ChoiceField(choices=Zone.choices, required=False)
     search = serializers.CharField(max_length=120, required=False, allow_blank=True)
@@ -107,6 +107,8 @@ class AdminBookingQuery(StrictSerializer):
     provider = serializers.IntegerField(min_value=1, required=False)
     date = serializers.DateField(required=False)
     page = serializers.IntegerField(min_value=1, default=1)
+    page_size = serializers.IntegerField(min_value=1, max_value=20, default=20)
+    compact = serializers.BooleanField(default=False)
 
     def validate_date(self, value):
         if value <= date.min or value >= date.max - timedelta(days=1):

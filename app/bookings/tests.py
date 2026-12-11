@@ -175,3 +175,23 @@ class BookingDispatchTests(APITestCase):
         self.assertEqual(
             [offer["provider_id"] for offer in dispatch.data["offers"]], [self.second.cleaner_profile.dispatch.pk],
         )
+
+    def test_admin_compact_queue_search_and_protected_detail(self):
+        self.login(self.customer)
+        booking_id = self.post("/api/bookings/", self.booking(self.clean)).data["id"]
+        detail_url = f"/api/admin/bookings/{booking_id}/"
+        self.assertEqual(self.client.get(detail_url).status_code, 403)
+        self.login(self.admin)
+        for search in ("#"+str(booking_id)[:8].upper(), "Private address", self.customer.email):
+            queue = self.client.get("/api/admin/bookings/", {"search": search, "compact": "true", "page_size": 4})
+            self.assertEqual(queue.status_code, 200)
+            self.assertEqual(queue.data["total"], 1)
+            item = queue.data["items"][0]
+            self.assertEqual(item["id"], booking_id)
+            self.assertNotIn("address", item)
+            self.assertNotIn("offers", item)
+        self.assertEqual(self.client.get(detail_url).data["address"], "Private address")
+        support = User.objects.create_user(email="support-bookings@example.com", role=User.Role.SUPPORT)
+        self.login(support)
+        self.assertNotIn("address", self.client.get(detail_url).data)
+        self.assertEqual(self.client.get("/api/admin/bookings/", {"search": "Private address"}).data["total"], 0)

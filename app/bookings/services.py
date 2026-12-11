@@ -173,16 +173,34 @@ def visible_bookings(user):
     return bookings if user.role in {User.Role.SUPER_ADMIN, User.Role.OPERATIONS, User.Role.SUPPORT} else bookings.none()
 
 
-def booking_data(booking, user):
-    customer = user.role == User.Role.CUSTOMER
-    provider = user.role == User.Role.CLEANER
-    assigned = booking.provider_id is not None and booking.provider.cleaner.user_id == user.pk
-    data = {
+def booking_fields(booking):
+    return {
         "id": booking.pk, "package_name": booking.package_name, "kind": booking.kind, "zone": booking.zone,
         "scheduled_at": booking.scheduled_at, "ends_at": booking.ends_at,
         "status": booking.status, "status_label": booking.get_status_display(),
         "emergency": booking.emergency, "crew_size": booking.crew_size,
     }
+
+
+def booking_summary(booking, user):
+    data = booking_fields(booking)
+    if booking.provider_id:
+        cleaner = booking.provider.cleaner.user
+        data["provider_name"] = cleaner.get_full_name() or cleaner.email
+    if user.role in {User.Role.SUPER_ADMIN, User.Role.OPERATIONS}:
+        data.update(
+            customer_name=booking.customer.get_full_name() or booking.customer.email or "Customer",
+            customer_email=booking.customer.email,
+            help_requested_at=booking.help_requested_at,
+        )
+    return data
+
+
+def booking_data(booking, user):
+    customer = user.role == User.Role.CUSTOMER
+    provider = user.role == User.Role.CLEANER
+    assigned = booking.provider_id is not None and booking.provider.cleaner.user_id == user.pk
+    data = booking_fields(booking)
     if not customer:
         data["payout"] = None if booking.payout is None else str(booking.payout)
     if provider and booking.status == Booking.Status.OFFERED:
