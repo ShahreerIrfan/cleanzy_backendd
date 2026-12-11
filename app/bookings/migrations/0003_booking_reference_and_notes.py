@@ -17,7 +17,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AddField(
             model_name="booking", name="reference",
-            field=models.SlugField(editable=False, max_length=35, null=True),
+            field=models.CharField(editable=False, max_length=35, null=True),
         ),
         migrations.RunPython(assign_references, migrations.RunPython.noop),
         migrations.AlterField(
