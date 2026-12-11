@@ -82,7 +82,7 @@ class BookingRequest(StrictSerializer):
 class BookingAction(StrictSerializer):
     action = serializers.ChoiceField(choices=(
         "release", "approve", "dispatch", "assign", "accept", "decline", "advance", "cancel",
-        "help", "resolve_help", "reschedule", "unassign", "withdraw",
+        "help", "resolve_help", "reschedule", "unassign", "withdraw", "edit_details", "add_note",
     ))
     provider = serializers.IntegerField(required=False, min_value=1)
     payout = serializers.DecimalField(max_digits=9, decimal_places=2, min_value=0, required=False)
@@ -90,9 +90,13 @@ class BookingAction(StrictSerializer):
     reason = serializers.CharField(max_length=120, required=False, allow_blank=True)
     completed = serializers.ListField(child=serializers.IntegerField(min_value=0), required=False, max_length=240)
     scheduled_at = serializers.DateTimeField(required=False)
+    address = serializers.CharField(max_length=240, required=False)
+    destination = serializers.CharField(max_length=240, required=False)
+    notes = serializers.CharField(max_length=500, allow_blank=True, required=False)
+    note = serializers.CharField(max_length=1000, required=False)
 
     def validate(self, attrs):
-        required = {"assign": "provider", "reschedule": "scheduled_at"}.get(attrs["action"])
+        required = {"assign": "provider", "reschedule": "scheduled_at", "edit_details": "address", "add_note": "note"}.get(attrs["action"])
         if required and required not in attrs:
             raise serializers.ValidationError({required: "This field is required."})
         return attrs

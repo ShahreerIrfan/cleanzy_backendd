@@ -195,3 +195,26 @@ class BookingDispatchTests(APITestCase):
         self.login(support)
         self.assertNotIn("address", self.client.get(detail_url).data)
         self.assertEqual(self.client.get("/api/admin/bookings/", {"search": "Private address"}).data["total"], 0)
+
+    def test_booking_slug_edits_and_internal_notes(self):
+        self.login(self.customer)
+        booking = self.post("/api/bookings/", self.booking(self.clean)).data
+        booking_id = booking["id"]
+        slug = booking["reference"]
+        self.assertTrue(slug.startswith("bk-"))
+        self.assertEqual(self.action(booking_id, "add_note", note="Staff only").status_code, 403)
+        self.assertEqual(self.action(booking_id, "edit_details", address="Changed").status_code, 403)
+        self.login(self.admin)
+        slug_detail = self.client.get(f"/api/admin/bookings/{slug}/").data
+        self.assertEqual(slug_detail["id"], booking_id)
+        self.assertEqual(slug_detail["reference"], slug)
+        self.assertEqual(self.action(booking_id, "edit_details", address="Updated service address").status_code, 200)
+        self.assertEqual(self.action(booking_id, "add_note", note="Staff only").status_code, 200)
+        history = self.client.get(f"/api/admin/bookings/{booking_id}/history/").data
+        self.assertEqual(history["events"][0]["reason"], "Staff only")
+        self.assertEqual(self.client.get(f"/api/admin/bookings/{slug}/").data["address"], "Updated service address")
+        self.assertEqual(self.action(booking_id, "cancel").status_code, 200)
+        self.assertEqual(self.action(booking_id, "edit_details", address="Too late").status_code, 409)
+        self.login(self.customer)
+        self.assertEqual(self.client.get(f"/api/admin/bookings/{slug}/").status_code, 403)
+        self.assertNotIn("Staff only", str(self.client.get("/api/bookings/").data))

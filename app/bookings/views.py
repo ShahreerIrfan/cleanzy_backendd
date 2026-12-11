@@ -67,6 +67,7 @@ class AdminBookingQueue(CatalogAdminView, APIView):
             if request.user.role in {User.Role.SUPER_ADMIN, User.Role.OPERATIONS}:
                 match |= Q(address__icontains=search)
             identifier = search.removeprefix("#")
+            match |= Q(reference__iexact=identifier) | Q(reference__iexact=f"bk-{identifier}")
             try:
                 match |= Q(pk=UUID(identifier))
             except ValueError:
@@ -85,8 +86,9 @@ class AdminBookingQueue(CatalogAdminView, APIView):
 class AdminBookingDetail(CatalogAdminView, APIView):
     permission_classes = [IsAuthenticated, IsPortalAdmin]
 
-    def get(self, request, booking_id):
-        booking = visible_bookings(request.user).filter(pk=booking_id).first()
+    def get(self, request, booking_id=None, reference=None):
+        queryset = visible_bookings(request.user)
+        booking = (queryset.filter(pk=booking_id) if booking_id else queryset.filter(reference=reference)).first()
         if booking is None:
             raise exceptions.NotFound()
         return Response(booking_data(booking, request.user))

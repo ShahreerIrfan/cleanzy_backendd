@@ -175,7 +175,7 @@ def visible_bookings(user):
 
 def booking_fields(booking):
     return {
-        "id": booking.pk, "package_name": booking.package_name, "kind": booking.kind, "zone": booking.zone,
+        "id": booking.pk, "reference": booking.reference, "package_name": booking.package_name, "kind": booking.kind, "zone": booking.zone,
         "scheduled_at": booking.scheduled_at, "ends_at": booking.ends_at,
         "status": booking.status, "status_label": booking.get_status_display(),
         "emergency": booking.emergency, "crew_size": booking.crew_size,
@@ -230,6 +230,7 @@ def booking_data(booking, user):
                 "eligible": offer.provider_id in eligible,
             } for offer in offers],
             assigned_provider=booking.provider_id,
+            created_at=booking.created_at,
             provider_name=(
                 booking.provider.cleaner.user.get_full_name() or booking.provider.cleaner.user.email
             ) if booking.provider_id else None,
@@ -239,6 +240,14 @@ def booking_data(booking, user):
                 customer_name=booking.customer.get_full_name() or booking.customer.email or "Customer",
                 customer_email=booking.customer.email, customer_phone=booking.customer.phone_number,
             )
+            if booking.provider_id:
+                cleaner = booking.provider.cleaner
+                data.update(
+                    provider_email=cleaner.user.email, provider_phone=(
+                        cleaner.user.phone_number or getattr(getattr(cleaner, "application", None), "contact_phone", None)
+                    ),
+                    provider_photo=cleaner.profile_photo,
+                )
     return data
 
 
@@ -271,13 +280,26 @@ def change_booking(user, booking_id, fields):
     customer = booking.customer_id == user.pk
     assigned = booking.provider_id is not None and booking.provider.cleaner.user_id == user.pk
 
-    if action in {"release", "dispatch", "assign", "reschedule", "unassign"} and not admin:
+    if action in {"release", "dispatch", "assign", "reschedule", "unassign", "edit_details", "add_note"} and not admin:
         raise PermissionDenied()
     if action in {"advance", "help"} and not assigned:
         raise PermissionDenied()
     if action == "approve" and not customer:
         raise PermissionDenied()
 
+    if action == "add_note":
+        record_event(booking, user, "note", previous, fields["note"])
+        return booking
+    if action == "edit_details" and booking.status in {state.REVIEW, state.APPROVAL, state.OFFERED, state.ASSIGNED}:
+        if "destination" in fields and booking.kind != Variant.Kind.MOVING:
+            raise ValidationError("Only moving bookings have a destination.")
+        fields_to_save = {key: fields[key] for key in ("address", "destination", "notes") if key in fields}
+        if any(getattr(booking, key) != value for key, value in fields_to_save.items()):
+            for key, value in fields_to_save.items():
+                setattr(booking, key, value)
+            booking.save(update_fields=list(fields_to_save))
+            record_event(booking, user, "edited", previous, "Service address or booking instructions updated.")
+        return booking
     if action == "release" and booking.status == state.REVIEW and booking.scheduled_at > timezone.now():
         payout = fields.get("payout", booking.payout)
         adjustment = fields.get("adjustment", Decimal("0.00"))

@@ -11,6 +11,7 @@ urlpatterns = [
     path("provider/availability/windows/", views.AvailabilitySchedule.as_view()),
     path("admin/bookings/", views.AdminBookingQueue.as_view()),
     path("admin/bookings/<uuid:booking_id>/", views.AdminBookingDetail.as_view()),
+    path("admin/bookings/<slug:reference>/", views.AdminBookingDetail.as_view()),
     path("admin/bookings/<uuid:booking_id>/history/", views.AdminBookingHistory.as_view()),
     path("admin/variants/", views.VariantList.as_view()),
     path("admin/variants/<int:pk>/", views.VariantDetail.as_view()),

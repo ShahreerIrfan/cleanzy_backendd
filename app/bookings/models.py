@@ -1,7 +1,7 @@
 import uuid
 
 from django.conf import settings
-from django.db import models
+from django.db import IntegrityError, models, transaction
 
 from app.services.models import Service
 
@@ -56,6 +56,7 @@ class Booking(models.Model):
         CANCELLED = "cancelled", "Cancelled"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    reference = models.SlugField(max_length=35, unique=True, editable=False)
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders")
     provider = models.ForeignKey(Provider, on_delete=models.PROTECT, null=True, blank=True, related_name="bookings")
     variant = models.ForeignKey(Variant, on_delete=models.PROTECT)
@@ -84,6 +85,20 @@ class Booking(models.Model):
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["status", "scheduled_at"], name="booking_status_schedule")]
         constraints = [models.UniqueConstraint(fields=["customer", "request_key"], name="unique_customer_booking_request")]
+
+    def save(self, **kwargs):
+        if self.reference:
+            return super().save(**kwargs)
+        self.reference = f"bk-{self.id.hex[:8]}"
+        using = kwargs.get("using")
+        try:
+            with transaction.atomic(using=using):
+                return super().save(**kwargs)
+        except IntegrityError:
+            if not type(self).objects.using(using).filter(reference=self.reference).exists():
+                raise
+            self.reference = f"bk-{self.id.hex}"
+            return super().save(**kwargs)
 
 
 class Offer(models.Model):
@@ -147,7 +162,7 @@ class BookingEvent(models.Model):
     event_type = models.CharField(max_length=24)
     from_status = models.CharField(max_length=12, choices=Booking.Status.choices, blank=True)
     to_status = models.CharField(max_length=12, choices=Booking.Status.choices)
-    reason = models.CharField(max_length=120, blank=True)
+    reason = models.CharField(max_length=1000, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
