@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
@@ -6,10 +8,28 @@ from app.services.models import Service
 
 
 class Command(BaseCommand):
-    help = "Add the client-provided GTA package prices as inactive drafts for review."
+    help = "Add GTA package drafts, or add bookable variants for seeded demo services with --demo."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--demo", action="store_true")
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if options["demo"]:
+            services = Service.objects.filter(
+                slug__in=["standard-clean", "deep-clean", "move-in-out-clean", "office-clean"], is_active=True,
+            )
+            count = 0
+            for service in services:
+                _, created = Variant.objects.get_or_create(service=service, name="Standard appointment", defaults={
+                    "kind": Variant.Kind.CLEANING, "price": service.base_price,
+                    "duration_minutes": service.duration_minutes,
+                    "payout": (service.base_price * Decimal("0.75")).quantize(Decimal("0.01")),
+                    "is_active": True,
+                })
+                count += int(created)
+            self.stdout.write(f"Created {count} bookable demo package variants.")
+            return
         groups = [
             ("standard-clean", "Residential & Regular Cleaning", 120, Variant.Kind.CLEANING, [
                 ("Basic maintenance (small space)", 99, 1), ("1 Bedroom + 1 Bath Condo", 149, 1),

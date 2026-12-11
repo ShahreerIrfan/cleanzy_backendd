@@ -2,13 +2,13 @@ from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 from rest_framework.exceptions import APIException, NotFound, PermissionDenied, ValidationError
 
 from app.accounts.models import CleanerProfile, CleanerVerification, User
 
-from .models import Booking, Offer, Provider, Variant
+from .models import Booking, BookingAssignment, BookingEvent, Offer, Provider, ProviderAvailability, ProviderService, Variant
 
 
 class BookingConflict(APIException):
@@ -17,11 +17,16 @@ class BookingConflict(APIException):
 
 
 def eligible_providers(booking):
+    skills = ProviderService.objects.filter(provider_id=OuterRef("pk"))
+    windows = ProviderAvailability.objects.filter(provider_id=OuterRef("pk"))
     providers = Provider.objects.filter(
         cleaner__user__is_active=True, cleaner__user__role=User.Role.CLEANER,
         cleaner__approval_status=CleanerProfile.Status.APPROVED,
         cleaner__verifications__check_type=CleanerVerification.Check.BACKGROUND_CHECK,
         cleaner__verifications__status=CleanerVerification.Status.VERIFIED,
+    ).filter(
+        ~Exists(skills) | Exists(skills.filter(service_id=booking.variant.service_id)),
+        ~Exists(windows) | Exists(windows.filter(starts_at__lte=booking.scheduled_at, ends_at__gte=booking.ends_at)),
     ).select_related("cleaner__user")
     if booking.emergency:
         providers = providers.filter(cleaner__is_online=True)
@@ -40,9 +45,21 @@ def eligible_providers(booking):
 
 
 def dispatch(booking):
+    providers = eligible_providers(booking)
     Offer.objects.bulk_create(
-        [Offer(booking=booking, provider=provider) for provider in eligible_providers(booking)],
+        [Offer(booking=booking, provider=provider) for provider in providers],
         ignore_conflicts=True,
+    )
+    booking.offers.filter(
+        provider_id__in=[provider.pk for provider in providers], status=Offer.Status.CLOSED,
+        responded_at__isnull=True,
+    ).update(status=Offer.Status.PENDING)
+
+
+def record_event(booking, actor, event_type, previous="", reason=""):
+    BookingEvent.objects.create(
+        booking=booking, actor=actor, event_type=event_type, from_status=previous,
+        to_status=booking.status, reason=reason,
     )
 
 
@@ -111,32 +128,49 @@ def create_booking(customer, fields):
         "subtotal": total(lines), "payout": variant.payout, "price_lines": lines,
         "checklist": variant.service.checklist if variant.kind == Variant.Kind.CLEANING else [],
     })
-    if created and not review:
-        dispatch(booking)
+    if created:
+        if not review:
+            dispatch(booking)
+        record_event(booking, customer, "created")
     return booking, created
 
 
-def assign(booking, provider_id):
-    # Lock both the booking and provider so one crew cannot accept overlapping slots.
+def close_assignment(booking, reason):
+    booking.assignments.filter(ended_at__isnull=True).update(ended_at=timezone.now(), end_reason=reason)
+
+
+def assign(booking, provider_id, actor, reason):
+    if booking.provider_id is not None and booking.provider_id == provider_id:
+        return
     provider = Provider.objects.select_for_update().filter(pk=provider_id).first()
-    if not provider or provider.pk not in {item.pk for item in eligible_providers(booking)}:
+    offer = booking.offers.filter(provider=provider, status=Offer.Status.ACCEPTED).first() if provider else None
+    if not offer or provider.pk not in {item.pk for item in eligible_providers(booking)}:
         raise BookingConflict()
-    updated = Booking.objects.filter(pk=booking.pk, status=booking.status, provider_id=booking.provider_id).update(
-        provider=provider, status=Booking.Status.ASSIGNED,
+    previous = booking.status
+    close_assignment(booking, reason or "Reassigned")
+    booking.provider = provider
+    booking.status = Booking.Status.ASSIGNED
+    booking.save(update_fields=["provider", "status"])
+    BookingAssignment.objects.create(
+        booking=booking, provider=provider, offer=offer, assigned_by=actor,
+        scheduled_at=booking.scheduled_at, ends_at=booking.ends_at, agreed_payout=booking.payout,
     )
-    if not updated:
-        raise BookingConflict()
+    booking.offers.filter(status=Offer.Status.PENDING).update(status=Offer.Status.CLOSED)
+    record_event(booking, actor, "reassigned" if previous == Booking.Status.ASSIGNED else "assigned", previous, reason)
 
 
 def visible_bookings(user):
-    bookings = Booking.objects.select_related("customer", "provider__cleaner__user")
+    bookings = Booking.objects.select_related("customer", "provider__cleaner__user", "variant")
     if user.role == User.Role.CUSTOMER:
         return bookings.filter(customer=user)
     if user.role == User.Role.CLEANER:
         return bookings.filter(
-            Q(provider__cleaner__user=user) | Q(status=Booking.Status.OFFERED, offers__provider__cleaner__user=user)
+            Q(provider__cleaner__user=user) | Q(
+                status=Booking.Status.OFFERED, scheduled_at__gt=timezone.now(), offers__provider__cleaner__user=user,
+                offers__status__in=[Offer.Status.PENDING, Offer.Status.ACCEPTED],
+            )
         ).distinct()
-    return bookings
+    return bookings if user.role in {User.Role.SUPER_ADMIN, User.Role.OPERATIONS, User.Role.SUPPORT} else bookings.none()
 
 
 def booking_data(booking, user):
@@ -145,11 +179,14 @@ def booking_data(booking, user):
     assigned = booking.provider_id is not None and booking.provider.cleaner.user_id == user.pk
     data = {
         "id": booking.pk, "package_name": booking.package_name, "kind": booking.kind, "zone": booking.zone,
-        "scheduled_at": booking.scheduled_at, "status": booking.status, "status_label": booking.get_status_display(),
+        "scheduled_at": booking.scheduled_at, "ends_at": booking.ends_at,
+        "status": booking.status, "status_label": booking.get_status_display(),
         "emergency": booking.emergency, "crew_size": booking.crew_size,
     }
     if not customer:
         data["payout"] = None if booking.payout is None else str(booking.payout)
+    if provider and booking.status == Booking.Status.OFFERED:
+        data["offer_status"] = booking.offers.filter(provider__cleaner__user=user).values_list("status", flat=True).first()
     if not provider:
         data.update(subtotal=str(booking.subtotal), price_lines=booking.price_lines)
     if customer or assigned or user.role in {User.Role.SUPER_ADMIN, User.Role.OPERATIONS}:
@@ -159,15 +196,48 @@ def booking_data(booking, user):
             help_requested_at=booking.help_requested_at,
         )
     if not provider and not customer:
+        offers = list(booking.offers.select_related("provider__cleaner__user").order_by("sent_at", "pk"))
+        eligible = {item.pk for item in eligible_providers(booking)} if (
+            offers and booking.status in {Booking.Status.OFFERED, Booking.Status.ASSIGNED}
+            and booking.scheduled_at > timezone.now()
+        ) else set()
         data.update(
-            candidate_ids=[provider.pk for provider in eligible_providers(booking)]
-            if booking.status in {Booking.Status.OFFERED, Booking.Status.ASSIGNED} else [],
+            candidate_ids=[offer.provider_id for offer in offers
+                           if offer.status == Offer.Status.ACCEPTED and offer.provider_id in eligible],
+            service_id=booking.variant.service_id,
+            offers=[{
+                "provider_id": offer.provider_id, "name": (
+                    offer.provider.cleaner.user.get_full_name() or offer.provider.cleaner.user.email or f"Cleaner {offer.provider_id}"
+                ), "status": offer.status, "responded_at": offer.responded_at,
+                "eligible": offer.provider_id in eligible,
+            } for offer in offers],
             assigned_provider=booking.provider_id,
             provider_name=(
                 booking.provider.cleaner.user.get_full_name() or booking.provider.cleaner.user.email
             ) if booking.provider_id else None,
         )
+        if user.role in {User.Role.SUPER_ADMIN, User.Role.OPERATIONS}:
+            data.update(
+                customer_name=booking.customer.get_full_name() or booking.customer.email or "Customer",
+                customer_email=booking.customer.email, customer_phone=booking.customer.phone_number,
+            )
     return data
+
+
+def admin_booking_history(booking):
+    return {
+        "events": [{
+            "id": event.pk, "type": event.event_type, "status": event.get_to_status_display(),
+            "actor": event.actor.get_full_name() or event.actor.email or event.actor.get_role_display() if event.actor else None,
+            "reason": event.reason, "at": event.created_at,
+        } for event in booking.events.select_related("actor")[:100]],
+        "assignments": [{
+            "id": item.pk,
+            "name": item.provider.cleaner.user.get_full_name() or item.provider.cleaner.user.email or f"Cleaner {item.provider_id}",
+            "payout": str(item.agreed_payout) if item.agreed_payout is not None else None,
+            "at": item.assigned_at, "ended_at": item.ended_at, "reason": item.end_reason,
+        } for item in booking.assignments.select_related("provider__cleaner__user").order_by("-pk")[:100]],
+    }
 
 
 @transaction.atomic
@@ -177,12 +247,13 @@ def change_booking(user, booking_id, fields):
         raise NotFound()
     booking = Booking.objects.select_for_update().get(pk=booking_id)
     action = fields["action"]
+    previous = booking.status
     state = Booking.Status
     admin = user.role in {User.Role.SUPER_ADMIN, User.Role.OPERATIONS}
     customer = booking.customer_id == user.pk
     assigned = booking.provider_id is not None and booking.provider.cleaner.user_id == user.pk
 
-    if action in {"release", "dispatch", "assign"} and not admin:
+    if action in {"release", "dispatch", "assign", "reschedule", "unassign"} and not admin:
         raise PermissionDenied()
     if action in {"advance", "help"} and not assigned:
         raise PermissionDenied()
@@ -206,23 +277,58 @@ def change_booking(user, booking_id, fields):
         dispatch(booking)
     elif action == "dispatch" and booking.status == state.OFFERED and booking.scheduled_at > timezone.now():
         dispatch(booking)
-        return booking
     elif action == "assign" and booking.status in {state.OFFERED, state.ASSIGNED} and booking.scheduled_at > timezone.now():
-        assign(booking, fields.get("provider"))
-        booking.refresh_from_db()
+        assign(booking, fields["provider"], user, fields.get("reason", ""))
         return booking
-    elif action == "accept" and user.role == User.Role.CLEANER and booking.status == state.OFFERED and booking.scheduled_at > timezone.now():
+    elif action in {"accept", "decline"} and user.role == User.Role.CLEANER and booking.status == state.OFFERED and booking.scheduled_at > timezone.now():
         offer = booking.offers.filter(provider__cleaner__user=user).first()
-        if not offer:
+        if not offer or offer.status not in {Offer.Status.PENDING, Offer.Status.ACCEPTED}:
             raise NotFound()
-        assign(booking, offer.provider_id)
-        booking.refresh_from_db()
+        target_status = Offer.Status.ACCEPTED if action == "accept" else Offer.Status.DECLINED
+        if offer.status != target_status:
+            if action == "accept" and offer.provider_id not in {item.pk for item in eligible_providers(booking)}:
+                raise BookingConflict()
+            offer.status = target_status
+            offer.responded_at = timezone.now()
+            offer.save(update_fields=["status", "responded_at"])
+            record_event(booking, user, action, previous)
         return booking
+    elif action in {"unassign", "withdraw"} and booking.status == state.ASSIGNED and (admin or assigned):
+        close_assignment(booking, fields.get("reason") or "Cleaner released")
+        booking.offers.filter(provider_id=booking.provider_id).update(status=Offer.Status.DECLINED, responded_at=timezone.now())
+        booking.status = state.OFFERED
+        booking.provider = None
+        if booking.scheduled_at > timezone.now():
+            dispatch(booking)
+    elif action == "reschedule" and booking.status in {state.REVIEW, state.APPROVAL, state.OFFERED, state.ASSIGNED}:
+        scheduled_at = fields["scheduled_at"]
+        if scheduled_at <= timezone.now():
+            raise ValidationError("Choose a future appointment.")
+        if scheduled_at == booking.scheduled_at:
+            return booking
+        duration = booking.ends_at - booking.scheduled_at
+        booking.scheduled_at = scheduled_at
+        booking.ends_at = scheduled_at + duration
+        if booking.status in {state.OFFERED, state.ASSIGNED}:
+            close_assignment(booking, "Rescheduled")
+            booking.provider = None
+            booking.status = state.OFFERED
+            booking.offers.filter(status__in=[Offer.Status.ACCEPTED, Offer.Status.PENDING]).update(
+                status=Offer.Status.CLOSED, responded_at=None,
+            )
+            dispatch(booking)
+        booking.save(update_fields=["scheduled_at", "ends_at"])
     elif action == "cancel" and (customer or admin) and booking.status in {state.REVIEW, state.APPROVAL, state.OFFERED, state.ASSIGNED}:
+        close_assignment(booking, fields.get("reason") or "Cancelled")
+        booking.offers.filter(status__in=[Offer.Status.ACCEPTED, Offer.Status.PENDING]).update(status=Offer.Status.CLOSED)
         booking.status = state.CANCELLED
         booking.provider = None
     elif action == "help" and booking.status in {state.EN_ROUTE, state.ACTIVE, state.IN_TRANSIT}:
-        booking.help_requested_at = booking.help_requested_at or timezone.now()
+        if booking.help_requested_at:
+            return booking
+        booking.help_requested_at = timezone.now()
+    elif action == "resolve_help" and admin and booking.help_requested_at:
+        booking.help_requested_at = None
     elif action == "advance":
         transitions = {state.ASSIGNED: state.EN_ROUTE, state.EN_ROUTE: state.ACTIVE}
         if booking.kind == Variant.Kind.MOVING:
@@ -237,7 +343,10 @@ def change_booking(user, booking_id, fields):
             if set(fields.get("completed", [])) != set(range(count)):
                 raise ValidationError("Complete every checklist item before finishing.")
         booking.status = status
+        if status == state.COMPLETE:
+            close_assignment(booking, "Completed")
     else:
         raise BookingConflict()
     booking.save(update_fields=["status", "provider", "subtotal", "payout", "price_lines", "help_requested_at"])
+    record_event(booking, user, action, previous, fields.get("reason", ""))
     return booking

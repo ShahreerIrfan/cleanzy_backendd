@@ -82,13 +82,73 @@ class Booking(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [models.Index(fields=["status", "scheduled_at"], name="booking_status_schedule")]
         constraints = [models.UniqueConstraint(fields=["customer", "request_key"], name="unique_customer_booking_request")]
 
 
 class Offer(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACCEPTED = "accepted", "Accepted"
+        DECLINED = "declined", "Declined"
+        CLOSED = "closed", "Closed"
+
     booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="offers")
     provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="offers")
     sent_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.PENDING)
+    responded_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["booking", "provider"], name="unique_booking_provider_offer")]
+
+
+class ProviderService(models.Model):
+    provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="service_skills")
+    service = models.ForeignKey(Service, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["provider", "service"], name="unique_provider_service")]
+
+
+class ProviderAvailability(models.Model):
+    provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="availability_windows")
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["starts_at"]
+        constraints = [models.CheckConstraint(
+            condition=models.Q(ends_at__gt=models.F("starts_at")), name="provider_availability_valid_range",
+        )]
+
+
+class BookingAssignment(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="assignments")
+    provider = models.ForeignKey(Provider, on_delete=models.PROTECT, related_name="assignments")
+    offer = models.ForeignKey(Offer, null=True, blank=True, on_delete=models.SET_NULL)
+    assigned_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    assigned_at = models.DateTimeField(auto_now_add=True)
+    scheduled_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    agreed_payout = models.DecimalField(max_digits=9, decimal_places=2, null=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    end_reason = models.CharField(max_length=120, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["booking"], condition=models.Q(ended_at__isnull=True), name="one_active_booking_assignment",
+        )]
+
+
+class BookingEvent(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="events")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    event_type = models.CharField(max_length=24)
+    from_status = models.CharField(max_length=12, choices=Booking.Status.choices, blank=True)
+    to_status = models.CharField(max_length=12, choices=Booking.Status.choices)
+    reason = models.CharField(max_length=120, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]

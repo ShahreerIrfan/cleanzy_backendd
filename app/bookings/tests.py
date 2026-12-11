@@ -9,7 +9,7 @@ from app.accounts.models import CleanerProfile, CleanerVerification, User
 from app.accounts.services import issue_tokens
 from app.services.models import Service
 
-from .models import Booking, Provider, Variant
+from .models import Booking, BookingAssignment, Provider, Variant
 
 
 class BookingDispatchTests(APITestCase):
@@ -67,8 +67,22 @@ class BookingDispatchTests(APITestCase):
         self.assertNotIn("address", offer)
         self.assertNotIn("customer_name", offer)
         self.assertNotIn("subtotal", offer)
-        assigned = self.action(pk, "accept")
+        accepted = self.action(pk, "accept")
+        self.assertEqual(accepted.data["status"], "offered")
+        self.assertEqual(accepted.data["offer_status"], "accepted")
+        self.assertNotIn("address", accepted.data)
+        self.assertEqual(self.action(pk, "assign", provider=self.first.cleaner_profile.dispatch.pk).status_code, 403)
+        self.login(self.second)
+        self.assertEqual(self.action(pk, "accept").data["offer_status"], "accepted")
+        self.login(self.admin)
+        queue = self.client.get("/api/admin/bookings/", {"queue": "attention", "search": pk})
+        self.assertEqual(queue.data["total"], 1)
+        self.assertEqual(len(queue.data["items"][0]["candidate_ids"]), 2)
+        assigned = self.action(pk, "assign", provider=self.first.cleaner_profile.dispatch.pk)
         self.assertEqual(assigned.data["address"], "Private address")
+        history = self.client.get(f"/api/admin/bookings/{pk}/history/").data
+        self.assertEqual(history["events"][0]["type"], "assigned")
+        self.assertEqual(len(history["assignments"]), 1)
         self.login(self.second)
         self.assertEqual(self.action(pk, "accept").status_code, 404)
         self.login(self.first)
@@ -77,6 +91,7 @@ class BookingDispatchTests(APITestCase):
         self.assertEqual(self.action(pk, "advance").data["status"], "active")
         self.assertEqual(self.action(pk, "advance").status_code, 400)
         self.assertEqual(self.action(pk, "advance", completed=[0]).data["status"], "complete")
+        self.assertFalse(BookingAssignment.objects.filter(booking_id=pk, ended_at__isnull=True).exists())
 
     def test_moving_review_approval_and_truck_crew_eligibility(self):
         self.login(self.customer)
@@ -97,6 +112,9 @@ class BookingDispatchTests(APITestCase):
         self.login(self.first)
         self.assertEqual(len(self.client.get("/api/bookings/").data), 1)
         self.action(pk, "accept")
+        self.login(self.admin)
+        self.assertEqual(self.action(pk, "assign", provider=self.first.cleaner_profile.dispatch.pk).status_code, 200)
+        self.login(self.first)
         for state in ("en_route", "active", "in_transit", "complete"):
             self.assertEqual(self.action(pk, "advance").data["status"], state)
 
@@ -110,3 +128,50 @@ class BookingDispatchTests(APITestCase):
         self.assertEqual(confirmed.status_code, 201)
         self.login(self.first)
         self.assertEqual(self.client.get("/api/bookings/").data, [])
+
+    def test_assignment_rechecks_overlap_and_reschedule_requires_fresh_acceptance(self):
+        scheduled = timezone.now() + timedelta(days=8)
+        self.login(self.customer)
+        first_id, second_id = [
+            self.post("/api/bookings/", self.booking(self.clean, scheduled_at=scheduled.isoformat())).data["id"]
+            for _ in range(2)
+        ]
+        provider_id = self.first.cleaner_profile.dispatch.pk
+        self.login(self.first)
+        self.assertEqual(self.client.get("/api/admin/bookings/").status_code, 403)
+        for pk in (first_id, second_id):
+            self.assertEqual(self.action(pk, "accept").data["offer_status"], "accepted")
+        self.login(self.admin)
+        self.assertEqual(self.action(first_id, "assign", provider=provider_id).status_code, 200)
+        self.assertEqual(self.action(second_id, "assign", provider=provider_id).status_code, 409)
+        updated = self.action(first_id, "reschedule", scheduled_at=(scheduled + timedelta(days=1)).isoformat())
+        self.assertEqual(updated.data["status"], "offered")
+        self.assertEqual(updated.data["candidate_ids"], [])
+        self.assertEqual(self.action(first_id, "assign", provider=provider_id).status_code, 409)
+        self.assertEqual(self.action(second_id, "assign", provider=provider_id).status_code, 200)
+
+    def test_dispatch_respects_service_skills_and_availability(self):
+        start = timezone.now() + timedelta(days=8)
+        first_provider = self.first.cleaner_profile.dispatch
+        first_provider.service_skills.create(service=Service.objects.create(
+            name="Other service", slug="other-service", base_price=120, duration_minutes=120,
+        ))
+        self.login(self.second)
+        schedule = self.post("/api/provider/availability/windows/", {"windows": [{
+            "starts_at": (start + timedelta(hours=1)).isoformat(),
+            "ends_at": (start + timedelta(hours=3)).isoformat(),
+        }]})
+        self.assertEqual(schedule.status_code, 200)
+        self.login(self.customer)
+        pk = self.post("/api/bookings/", self.booking(self.clean, scheduled_at=start.isoformat())).data["id"]
+        self.assertFalse(Booking.objects.get(pk=pk).offers.exists())
+        self.login(self.second)
+        self.post("/api/provider/availability/windows/", {"windows": [{
+            "starts_at": start.isoformat(),
+            "ends_at": (start + timedelta(hours=3)).isoformat(),
+        }]})
+        self.login(self.admin)
+        dispatch = self.action(pk, "dispatch")
+        self.assertEqual(
+            [offer["provider_id"] for offer in dispatch.data["offers"]], [self.second.cleaner_profile.dispatch.pk],
+        )
