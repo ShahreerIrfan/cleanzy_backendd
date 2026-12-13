@@ -1,5 +1,6 @@
 from uuid import uuid4
 
+import nh3
 from django.db import IntegrityError, transaction
 from django.utils.text import slugify
 from rest_framework import serializers
@@ -24,10 +25,21 @@ class CategorySerializer(StrictSerializer, serializers.ModelSerializer):
         return super().create({**validated_data, "slug": slug})
 
 
+DESCRIPTION_HTML = nh3.Cleaner(
+    tags={"b", "strong", "i", "em", "u", "h2", "h3", "p", "div", "br", "ul", "ol", "li"},
+    attributes={},
+)
+
+
 class CoverFields(serializers.Serializer):
     image_url = serializers.SerializerMethodField()
     image_alt = serializers.SerializerMethodField()
     gallery = serializers.SerializerMethodField()
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["description"] = DESCRIPTION_HTML.clean(data["description"])
+        return data
 
     def get_gallery(self, service):
         request = self.context.get("request")
@@ -71,7 +83,7 @@ class ChecklistSectionSerializer(StrictSerializer):
     items = serializers.ListField(child=serializers.CharField(max_length=180), min_length=1, max_length=20)
 
 
-SERVICE_DETAILS = ("category", "image_url", "image_alt", "gallery", "summary", "categories", "checklist", "exclusions", "duration_max_minutes")
+SERVICE_DETAILS = ("category", "image_url", "image_alt", "gallery", "summary", "categories", "checklist", "duration_max_minutes")
 
 
 class ServiceSerializer(CoverFields, StrictSerializer, serializers.ModelSerializer):
@@ -88,7 +100,6 @@ class ServiceSerializer(CoverFields, StrictSerializer, serializers.ModelSerializ
         child=serializers.ChoiceField(choices=Service.Category.choices), required=False, max_length=4,
     )
     checklist = ChecklistSectionSerializer(many=True, required=False, max_length=12)
-    exclusions = serializers.ListField(child=serializers.CharField(max_length=180), required=False, max_length=20)
     options = ServiceAddOnSerializer(many=True, required=False, max_length=40)
 
     class Meta:

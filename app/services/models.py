@@ -48,7 +48,6 @@ class Service(CatalogItem):
     summary = models.CharField(max_length=240, blank=True)
     categories = models.JSONField(default=list, blank=True)
     checklist = models.JSONField(default=list, blank=True)
-    exclusions = models.JSONField(default=list, blank=True)
     duration_max_minutes = models.PositiveIntegerField(
         null=True, blank=True, validators=[MinValueValidator(1)],
     )

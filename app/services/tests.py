@@ -74,10 +74,10 @@ class CatalogTests(APITestCase):
             "duration_minutes": 60,
             "duration_max_minutes": 90,
             "summary": "Light kitchen and bath cleaning.",
+            "description": '<p data-extra="extra">Light <strong>cleaning</strong></p><script>ignored</script>',
 
             "category": ServiceCategory.objects.get(slug="condo").pk,
             "checklist": [{"title": "Kitchen", "items": ["Wipe counters"]}],
-            "exclusions": ["Inside oven"],
         }
         created = self.client.post("/api/admin/services/", payload, **headers)
         self.assertEqual(created.status_code, 201, created.data)
@@ -86,6 +86,8 @@ class CatalogTests(APITestCase):
         self.assertNotEqual(duplicate.data["slug"], created.data["slug"])
         service_id = created.data["id"]
         detail = "/api/services/condo-reset/"
+        self.assertEqual(self.client.get(detail).data["description"], "<p>Light <strong>cleaning</strong></p>")
+        self.assertEqual(created.data["description"], "<p>Light <strong>cleaning</strong></p>")
         self.assertEqual(self.client.get(detail).data["checklist"], payload["checklist"])
         self.assertEqual(self.client.get(detail).data["category"]["slug"], "condo")
         self.assertEqual(len(self.client.get("/api/services/?category=condo&search=kitchen").data), 1)
