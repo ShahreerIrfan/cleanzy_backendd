@@ -66,7 +66,7 @@ def create_cleaner_application(fields):
             cleaner = CleanerProfile.objects.create(user=user, service_zones=zones)
             CleanerVerification.objects.create(cleaner=cleaner, check_type=CleanerVerification.Check.BACKGROUND_CHECK)
             return CleanerApplication.objects.create(
-                cleaner=cleaner, contact_phone="+1" + contact_phone[-10:], years_experience=years, experience=experience,
+                cleaner=cleaner, contact_phone=contact_phone[:20], years_experience=years, experience=experience,
             )
     except IntegrityError as exc:
         raise RegistrationConflict() from exc

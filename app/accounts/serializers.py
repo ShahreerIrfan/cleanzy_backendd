@@ -72,7 +72,7 @@ class CustomerRegistrationSerializer(RegistrationSerializer):
 
 
 class CleanerRegistrationSerializer(RegistrationSerializer):
-    contact_phone = serializers.RegexField(r"\A(?:\+1)?[2-9][0-9]{9}\Z")
+    contact_phone = serializers.CharField(max_length=20)
     service_zones = serializers.ListField(
         child=serializers.ChoiceField(choices=Zone.choices), min_length=1, max_length=len(Zone),
     )
