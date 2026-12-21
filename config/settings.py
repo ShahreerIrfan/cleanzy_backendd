@@ -204,3 +204,5 @@ if DEBUG:
     MAILERS = {
         "default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"},
     }
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
