@@ -15,11 +15,15 @@ class CategorySerializer(StrictSerializer, serializers.ModelSerializer):
     slug = serializers.SlugField(read_only=True)
     image = serializers.ImageField(required=False, allow_null=True, write_only=True)
     image_url = serializers.SerializerMethodField()
+    services_count = serializers.SerializerMethodField()
 
     class Meta:
         model = ServiceCategory
-        fields = ("id", "name", "slug", "description", "is_active", "image", "image_url")
+        fields = ("id", "name", "slug", "description", "is_active", "image", "image_url", "services_count")
         read_only_fields = ("slug",)
+
+    def get_services_count(self, category):
+        return category.services.count()
 
     def get_image_url(self, category):
         if not category.image:
