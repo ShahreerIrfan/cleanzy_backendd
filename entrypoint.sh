@@ -5,6 +5,10 @@ if [ -d /app/media_seed ] && [ -z "$(ls -A /app/media/services 2>/dev/null)" ]; 
   mkdir -p /app/media
   cp -rn /app/media_seed/* /app/media/ 2>/dev/null || true
 fi
+if [ -d /app/media_seed/categories ] && [ -z "$(ls -A /app/media/categories 2>/dev/null)" ]; then
+  mkdir -p /app/media/categories
+  cp -rn /app/media_seed/categories/* /app/media/categories/ 2>/dev/null || true
+fi
 
 python manage.py migrate --noinput
 python manage.py collectstatic --noinput
