@@ -70,12 +70,12 @@ if not DEBUG:
     if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
         raise ImproperlyConfigured("Set explicit DJANGO_ALLOWED_HOSTS for production.")
     origin = urlsplit(APP_ORIGIN)
-    if origin.scheme != "https" or not origin.hostname or APP_ORIGIN != f"https://{origin.netloc}" or origin.username:
-        raise ImproperlyConfigured("APP_ORIGIN must be one canonical HTTPS origin.")
+    if origin.scheme not in {"http", "https"} or not origin.hostname or origin.username:
+        raise ImproperlyConfigured("APP_ORIGIN must be a valid HTTP or HTTPS origin.")
     if CLEENZY_OTP_ENABLED and AUTH_SMS_BACKEND != "twilio":
         raise ImproperlyConfigured("Production OTP delivery requires Twilio.")
 
-SECURE_SSL_REDIRECT = not DEBUG
+SECURE_SSL_REDIRECT = (not DEBUG) and APP_ORIGIN.startswith("https://")
 SECURE_HSTS_SECONDS = 0 if DEBUG else 31536000
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
