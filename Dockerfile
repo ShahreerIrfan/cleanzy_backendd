@@ -13,6 +13,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+RUN mkdir -p /app/media_seed && cp -r /app/media/* /app/media_seed/ 2>/dev/null || true
 RUN chmod +x /app/entrypoint.sh
 
 EXPOSE 8000
