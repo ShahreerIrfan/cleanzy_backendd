@@ -23,7 +23,13 @@ class AddOn(CatalogItem):
     default_duration_minutes = models.PositiveIntegerField(default=0)
 
 
+def category_image_path(_instance, _filename):
+    return f"categories/{uuid4().hex}.webp"
+
+
 class ServiceCategory(CatalogItem):
+    image = models.ImageField(upload_to=category_image_path, blank=True)
+
     class Meta(CatalogItem.Meta):
         verbose_name_plural = "service categories"
 

@@ -13,11 +13,19 @@ from .models import MAX_GALLERY_IMAGES, AddOn, Service, ServiceAddOn, ServiceCat
 
 class CategorySerializer(StrictSerializer, serializers.ModelSerializer):
     slug = serializers.SlugField(read_only=True)
+    image = serializers.ImageField(required=False, allow_null=True, write_only=True)
+    image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = ServiceCategory
-        fields = ("id", "name", "slug", "description", "is_active")
+        fields = ("id", "name", "slug", "description", "is_active", "image", "image_url")
         read_only_fields = ("slug",)
+
+    def get_image_url(self, category):
+        if not category.image:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(category.image.url) if request else category.image.url
 
     def create(self, validated_data):
         base = slugify(validated_data["name"])[:107].rstrip("-") or "category"
