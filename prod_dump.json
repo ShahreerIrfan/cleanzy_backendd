@@ -1,0 +1,3529 @@
+[
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 1,
+    "fields": {
+      "token": 1,
+      "blacklisted_at": "2026-12-09T07:51:57.384Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 2,
+    "fields": {
+      "token": 2,
+      "blacklisted_at": "2026-12-09T07:52:06.646Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 3,
+    "fields": {
+      "token": 3,
+      "blacklisted_at": "2026-12-09T07:52:56.320Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 4,
+    "fields": {
+      "token": 5,
+      "blacklisted_at": "2026-12-09T09:19:21.933Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 5,
+    "fields": {
+      "token": 6,
+      "blacklisted_at": "2026-12-09T09:46:52.800Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 6,
+    "fields": {
+      "token": 9,
+      "blacklisted_at": "2026-12-09T10:30:32.714Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 7,
+    "fields": {
+      "token": 11,
+      "blacklisted_at": "2026-12-10T06:28:18.348Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 8,
+    "fields": {
+      "token": 12,
+      "blacklisted_at": "2026-12-10T07:33:16.473Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 9,
+    "fields": {
+      "token": 13,
+      "blacklisted_at": "2026-12-10T08:33:38.313Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 10,
+    "fields": {
+      "token": 14,
+      "blacklisted_at": "2026-12-10T09:00:24.620Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 11,
+    "fields": {
+      "token": 15,
+      "blacklisted_at": "2026-12-10T09:28:13.571Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 12,
+    "fields": {
+      "token": 17,
+      "blacklisted_at": "2026-12-13T09:09:35.105Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 13,
+    "fields": {
+      "token": 18,
+      "blacklisted_at": "2026-12-13T09:25:29.925Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 14,
+    "fields": {
+      "token": 19,
+      "blacklisted_at": "2026-12-13T09:43:42.248Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 15,
+    "fields": {
+      "token": 20,
+      "blacklisted_at": "2026-12-13T10:13:21.964Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 16,
+    "fields": {
+      "token": 21,
+      "blacklisted_at": "2026-12-13T10:29:12.879Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 17,
+    "fields": {
+      "token": 22,
+      "blacklisted_at": "2026-12-13T10:52:38.503Z"
+    }
+  },
+  {
+    "model": "token_blacklist.blacklistedtoken",
+    "pk": 18,
+    "fields": {
+      "token": 25,
+      "blacklisted_at": "2026-12-15T05:56:06.966Z"
+    }
+  },
+  {
+    "model": "accounts.user",
+    "fields": {
+      "password": "argon2$argon2id$v=19$m=19456,t=2,p=1$WmROZExvc0dka3JLSW9QenRGdzJhNQ$L/X9Tw4w8ZIHgIMFxfY1AwA1iH7znZ1jwEpzcTESfLQ",
+      "last_login": "2026-12-09T09:19:21.067Z",
+      "is_superuser": true,
+      "first_name": "",
+      "last_name": "",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2026-12-09T07:50:12.861Z",
+      "email": "admin@cleenzy.local",
+      "phone_number": null,
+      "role": "SUPER_ADMIN",
+      "last_mfa_step": 59893598,
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "accounts.user",
+    "fields": {
+      "password": "argon2$argon2id$v=19$m=19456,t=2,p=1$OFJ4ekozeTJTSXpqMjJ6N01rRm93MA$rhU+QqPsRboOj1LSbBxbxSSzc14qb8DX+PikqIZB/gY",
+      "last_login": "2026-12-15T05:56:06.967Z",
+      "is_superuser": true,
+      "first_name": "",
+      "last_name": "",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2026-12-09T09:46:42.329Z",
+      "email": "admin@gmail.com",
+      "phone_number": null,
+      "role": "SUPER_ADMIN",
+      "last_mfa_step": -1,
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "accounts.user",
+    "fields": {
+      "password": "argon2$argon2id$v=19$m=19456,t=2,p=1$TkIzTmdPYlRuOFhlNDEwOTVDOWtKWQ$U+Dv6rv9AOfBI0hE9qUKwNJ6lTOCYIwjX16TuPg5uY4",
+      "last_login": null,
+      "is_superuser": false,
+      "first_name": "Shahreer",
+      "last_name": "Irfan",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-12-15T05:32:28.083Z",
+      "email": "company@gmail.com",
+      "phone_number": null,
+      "role": "CLEANER",
+      "last_mfa_step": -1,
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "accounts.cleanerprofile",
+    "pk": 1,
+    "fields": {
+      "user": [
+        "company@gmail.com"
+      ],
+      "profile_photo": "",
+      "approval_status": "PENDING",
+      "is_online": false,
+      "service_zones": [
+        "toronto"
+      ],
+      "nearby_job_notifications_enabled": true
+    }
+  },
+  {
+    "model": "accounts.cleanerapplication",
+    "pk": 1,
+    "fields": {
+      "cleaner": 1,
+      "contact_phone": "+88017550745",
+      "years_experience": 10,
+      "experience": "EEZZYFASHION_Business_Profile_Classic.pdf in output folder. Sharee_Lungi_Image add all the sharee image from this folder and add it to my EEZZYFASHION_Business_Profile_Classic.docx and EEZZYFASHION_Business_Profile_Classic.pdf. don't exceed 10 page of pdf and doc. you can reduce the text contents and Sharee_Lungi_Image image will be png backgrond less.\n\n[Canada Verification] Eligibility: Canadian Citizen / PR | Gov ID: JT-D-2002.jpeg | Police Check: JT-D-2002.jpeg | Insurance: JT-D-2002.jpeg | HST/BN: 165126161665 | Vehicle: Yes",
+      "submitted_at": "2026-12-15T05:32:28.248Z",
+      "review_started_at": null,
+      "reviewed_by": null,
+      "reviewed_at": null,
+      "review_note": ""
+    }
+  },
+  {
+    "model": "accounts.cleanerverification",
+    "pk": 1,
+    "fields": {
+      "cleaner": 1,
+      "check_type": "BACKGROUND_CHECK",
+      "status": "PENDING",
+      "document_reference": "",
+      "reviewed_by": null,
+      "reviewed_at": null
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 1,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "mfa_required",
+      "attempted_at": "2026-12-09T07:51:56.094Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 2,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-09T07:51:56.237Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 3,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "mfa_required",
+      "attempted_at": "2026-12-09T07:52:05.459Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 4,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-09T07:52:05.621Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 5,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "mfa_required",
+      "attempted_at": "2026-12-09T07:52:55.034Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 6,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-09T07:52:55.215Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 7,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "mfa_required",
+      "attempted_at": "2026-12-09T09:18:03.458Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 8,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-09T09:18:03.673Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 9,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "mfa_required",
+      "attempted_at": "2026-12-09T09:19:20.934Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 10,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-09T09:19:21.065Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 11,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "mfa_required",
+      "attempted_at": "2026-12-09T09:36:56.455Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 12,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "mfa_required",
+      "attempted_at": "2026-12-09T09:36:56.547Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 13,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "mfa_required",
+      "attempted_at": "2026-12-09T09:39:49.026Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 14,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "mfa_required",
+      "attempted_at": "2026-12-09T09:39:49.125Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 15,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "mfa_required",
+      "attempted_at": "2026-12-09T09:40:53.970Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 16,
+    "fields": {
+      "user": null,
+      "ip_address": "127.0.0.1",
+      "outcome": "unknown_admin",
+      "attempted_at": "2026-12-09T09:42:07.172Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 17,
+    "fields": {
+      "user": null,
+      "ip_address": "127.0.0.1",
+      "outcome": "unknown_admin",
+      "attempted_at": "2026-12-09T09:42:10.882Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 18,
+    "fields": {
+      "user": null,
+      "ip_address": "127.0.0.1",
+      "outcome": "unknown_admin",
+      "attempted_at": "2026-12-09T09:42:10.933Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 19,
+    "fields": {
+      "user": null,
+      "ip_address": "127.0.0.1",
+      "outcome": "unknown_admin",
+      "attempted_at": "2026-12-09T09:45:25.448Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 20,
+    "fields": {
+      "user": null,
+      "ip_address": "127.0.0.1",
+      "outcome": "unknown_admin",
+      "attempted_at": "2026-12-09T09:45:32.169Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 21,
+    "fields": {
+      "user": null,
+      "ip_address": "127.0.0.1",
+      "outcome": "unknown_admin",
+      "attempted_at": "2026-12-09T09:46:01.800Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 22,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-09T09:46:51.467Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 23,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-09T09:48:03.263Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 24,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-09T10:29:27.247Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 25,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-09T10:30:30.646Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 26,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-09T10:36:49.170Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 27,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-10T06:11:25.676Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 28,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-13T08:50:03.717Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 29,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-14T06:38:35.949Z"
+    }
+  },
+  {
+    "model": "accounts.adminloginaudit",
+    "pk": 30,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "ip_address": "127.0.0.1",
+      "outcome": "success",
+      "attempted_at": "2026-12-15T05:32:33.510Z"
+    }
+  },
+  {
+    "model": "accounts.loginchallenge",
+    "pk": "213205e6-9de8-4a11-b340-fc29c6b130b7",
+    "fields": {
+      "kind": "ADMIN",
+      "subject": "1",
+      "proof": "663b40722c87a82b303c261e487fe200c783fff8e18d53f53acfd8f1f177d5a6",
+      "issued_at": "2026-12-09T09:40:53.963Z",
+      "expires_at": "2026-12-09T09:45:53.963Z",
+      "failures": 0,
+      "consumed": false
+    }
+  },
+  {
+    "model": "accounts.ratewindow",
+    "pk": "2be890b87b0961fa0a2116b45fc9263dc8e574104dc73b026e58d8da836b3248",
+    "fields": {
+      "hits": [
+        1796807883.6699474,
+        1796807961.061558
+      ],
+      "expires_at": "2026-12-09T09:24:21.061Z"
+    }
+  },
+  {
+    "model": "accounts.ratewindow",
+    "pk": "3ba6574178b405f437d22b56c21ec357867a6b696631e042d57d563437ca793d",
+    "fields": {
+      "hits": [
+        1796808890.100287,
+        1796808982.131387,
+        1796808982.2708614,
+        1796809016.3384702,
+        1796809016.5004
+      ],
+      "expires_at": "2026-12-09T09:41:56.500Z"
+    }
+  },
+  {
+    "model": "accounts.ratewindow",
+    "pk": "a5f833aac8555f892c3f953f8972c28c64eb5780d4f6d9fff05ff920b3be2bc5",
+    "fields": {
+      "hits": [
+        1796809078.4197316,
+        1796809078.9914114,
+        1796809114.5276825,
+        1796809116.0623848
+      ],
+      "expires_at": "2026-12-09T09:39:36.062Z"
+    }
+  },
+  {
+    "model": "services.addon",
+    "pk": 1,
+    "fields": {
+      "name": "Inside Fridge",
+      "slug": "inside-fridge",
+      "description": "Draft starting price from the client rate card.",
+      "is_active": true,
+      "default_price": "25.00",
+      "default_duration_minutes": 0
+    }
+  },
+  {
+    "model": "services.addon",
+    "pk": 2,
+    "fields": {
+      "name": "Inside Oven",
+      "slug": "inside-oven",
+      "description": "Draft starting price from the client rate card.",
+      "is_active": true,
+      "default_price": "40.00",
+      "default_duration_minutes": 0
+    }
+  },
+  {
+    "model": "services.addon",
+    "pk": 3,
+    "fields": {
+      "name": "Interior Windows",
+      "slug": "interior-windows",
+      "description": "Set approved pricing and duration before activating.",
+      "is_active": true,
+      "default_price": "0.00",
+      "default_duration_minutes": 0
+    }
+  },
+  {
+    "model": "services.addon",
+    "pk": 4,
+    "fields": {
+      "name": "Packing Materials",
+      "slug": "packing-materials",
+      "description": "Confirm the materials charge before activating.",
+      "is_active": true,
+      "default_price": "0.00",
+      "default_duration_minutes": 0
+    }
+  },
+  {
+    "model": "services.servicecategory",
+    "pk": 1,
+    "fields": {
+      "name": "Residential",
+      "slug": "residential",
+      "description": "",
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.servicecategory",
+    "pk": 2,
+    "fields": {
+      "name": "Condo",
+      "slug": "condo",
+      "description": "",
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.servicecategory",
+    "pk": 3,
+    "fields": {
+      "name": "Move In / Move Out",
+      "slug": "move-in-out",
+      "description": "",
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.servicecategory",
+    "pk": 4,
+    "fields": {
+      "name": "Commercial",
+      "slug": "commercial",
+      "description": "",
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.servicecategory",
+    "pk": 5,
+    "fields": {
+      "name": "Moving",
+      "slug": "moving",
+      "description": "",
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.servicecategory",
+    "pk": 6,
+    "fields": {
+      "name": "Deep Cleaning",
+      "slug": "deep-cleaning",
+      "description": "",
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.servicecategory",
+    "pk": 7,
+    "fields": {
+      "name": "Office Cleaning",
+      "slug": "office-cleaning",
+      "description": "",
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.servicecategory",
+    "pk": 8,
+    "fields": {
+      "name": "Packing & Moving Support",
+      "slug": "packing-moving-support",
+      "description": "",
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 1,
+    "fields": {
+      "name": "Testing",
+      "slug": "testing",
+      "description": "<h2>Overview</h2><p>Our <strong>Testing</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": null,
+      "image": "services/7d54de3ca0014a2490c9b034ae348020.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": null,
+      "base_price": "465.00",
+      "duration_minutes": 60
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 2,
+    "fields": {
+      "name": "Standard Clean",
+      "slug": "standard-clean",
+      "description": "<h2>Overview</h2><p>Our <strong>Standard Clean</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": false,
+      "category": 1,
+      "image": "services/dbddc175f30542f19f8e9f665434ca65.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Routine upkeep for kitchens, bathrooms and shared living areas.",
+      "categories": [
+        "residential",
+        "condo"
+      ],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 150,
+      "base_price": "80.00",
+      "duration_minutes": 90
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 3,
+    "fields": {
+      "name": "Deep Clean",
+      "slug": "deep-clean",
+      "description": "<h2>Overview</h2><p>Our <strong>Deep Clean</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": false,
+      "category": 1,
+      "image": "services/90b62865bf4345a78e6e39908d4d0858.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Detailed cleaning for rooms that need extra attention.",
+      "categories": [
+        "residential",
+        "condo"
+      ],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 240,
+      "base_price": "120.00",
+      "duration_minutes": 150
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 4,
+    "fields": {
+      "name": "Move In/Out Clean",
+      "slug": "move-in-out-clean",
+      "description": "<h2>Overview</h2><p>Our <strong>Move In/Out Clean</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": false,
+      "category": 3,
+      "image": "services/72f3e93285f14024a7c3bdf8b98e5e7e.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Cleaning for an empty or nearly empty home between occupants.",
+      "categories": [
+        "move-in-out",
+        "residential",
+        "condo"
+      ],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 300,
+      "base_price": "150.00",
+      "duration_minutes": 180
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 5,
+    "fields": {
+      "name": "Office Clean",
+      "slug": "office-clean",
+      "description": "<h2>Overview</h2><p>Our <strong>Office Clean</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": false,
+      "category": 4,
+      "image": "services/5bcf543b83d74b62bf86a2c63476d862.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Cleaning for office workspaces, shared areas and washrooms.",
+      "categories": [
+        "commercial"
+      ],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 180,
+      "base_price": "100.00",
+      "duration_minutes": 90
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 6,
+    "fields": {
+      "name": "Moving Services with Truck",
+      "slug": "moving-with-truck",
+      "description": "<h2>Overview</h2><p>Our <strong>Moving Services with Truck</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": false,
+      "category": 5,
+      "image": "services/2b95189f51ed48e99ac3b2b66d24b8fc.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": null,
+      "base_price": "549.00",
+      "duration_minutes": 240
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 7,
+    "fields": {
+      "name": "Regular Home Cleaning",
+      "slug": "regular-home-cleaning",
+      "description": "<h2>Overview</h2><p>Our <strong>Regular Home Cleaning</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 1,
+      "image": "services/ad8dffa9dd80470a83ca65847ca7dab2.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Keep your home fresh and tidy with reliable routine cleaning.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 180,
+      "base_price": "129.00",
+      "duration_minutes": 120
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 8,
+    "fields": {
+      "name": "Deep Cleaning",
+      "slug": "deep-cleaning",
+      "description": "<h2>Overview</h2><p>Our <strong>Deep Cleaning</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 1,
+      "image": "services/ae80d90d065e4c399980d40f634e213b.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Give kitchens, bathrooms, and overlooked spots extra attention.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 270,
+      "base_price": "229.00",
+      "duration_minutes": 180
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 9,
+    "fields": {
+      "name": "Move-In & Move-Out Cleaning",
+      "slug": "move-in-out-cleaning",
+      "description": "<h2>Overview</h2><p>Our <strong>Move-In & Move-Out Cleaning</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 3,
+      "image": "services/e59195b766bb4dcdb397a27a3f14ad69.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Get your space spotless and ready for the next chapter.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 300,
+      "base_price": "279.00",
+      "duration_minutes": 210
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 10,
+    "fields": {
+      "name": "Office & Commercial Cleaning",
+      "slug": "office-commercial-cleaning",
+      "description": "<h2>Overview</h2><p>Our <strong>Office & Commercial Cleaning</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 4,
+      "image": "services/e6d304e2ff3540f08ba3d6d65d2310ed.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Maintain a spotless, welcoming workspace for your team.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 240,
+      "base_price": "199.00",
+      "duration_minutes": 150
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 11,
+    "fields": {
+      "name": "Condo Express Cleaning",
+      "slug": "condo-express-cleaning",
+      "description": "<h2>Overview</h2><p>Our <strong>Condo Express Cleaning</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 2,
+      "image": "services/2d069d983e594f8abcb40d7e8fc662a3.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Fast, thorough upkeep designed for modern condos and studios.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 135,
+      "base_price": "109.00",
+      "duration_minutes": 90
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 12,
+    "fields": {
+      "name": "Post-Renovation Cleaning",
+      "slug": "post-renovation-cleaning",
+      "description": "<h2>Overview</h2><p>Our <strong>Post-Renovation Cleaning</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 1,
+      "image": "services/7bcb9ed34d3a4c15a6c9e963a58a34de.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Remove fine construction dust and debris safely after remodeling.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 360,
+      "base_price": "349.00",
+      "duration_minutes": 240
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 13,
+    "fields": {
+      "name": "Kitchen & Appliance Deep Clean",
+      "slug": "kitchen-appliance-deep-clean",
+      "description": "<h2>Overview</h2><p>Our <strong>Kitchen & Appliance Deep Clean</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 1,
+      "image": "services/15e0618270304f3489f0219c06b6503e.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Restore shine to ovens, fridges, range hoods, and countertops.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 180,
+      "base_price": "159.00",
+      "duration_minutes": 120
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 14,
+    "fields": {
+      "name": "Bathroom Sanitization",
+      "slug": "bathroom-sanitization",
+      "description": "<h2>Overview</h2><p>Our <strong>Bathroom Sanitization</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 1,
+      "image": "services/472451e5ce7e493abc07d68637723836.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Hospital-grade disinfection for tiles, glass, tubs, and fixtures.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 120,
+      "base_price": "119.00",
+      "duration_minutes": 90
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 15,
+    "fields": {
+      "name": "Airbnb & Short-Term Rental Turnover",
+      "slug": "airbnb-rental-turnover",
+      "description": "<h2>Overview</h2><p>Our <strong>Airbnb & Short-Term Rental Turnover</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 2,
+      "image": "services/0186c49d092f44c4a8882ce5667e9f57.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Hotel-ready resets between guest stays with linen staging.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 150,
+      "base_price": "139.00",
+      "duration_minutes": 90
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 16,
+    "fields": {
+      "name": "Spring Seasonal Refresh",
+      "slug": "spring-seasonal-refresh",
+      "description": "<h2>Overview</h2><p>Our <strong>Spring Seasonal Refresh</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 1,
+      "image": "services/0f9c2692d2724f2d9e2dc00f5471d6ee.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Annual top-to-bottom refresh for windows, blinds, and living spaces.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 300,
+      "base_price": "259.00",
+      "duration_minutes": 210
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 17,
+    "fields": {
+      "name": "Eco-Friendly Green Cleaning",
+      "slug": "eco-friendly-green-cleaning",
+      "description": "<h2>Overview</h2><p>Our <strong>Eco-Friendly Green Cleaning</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 1,
+      "image": "services/8c428967f4eb41e4afd5191f2f42279f.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "100% plant-based, non-toxic cleaning safe for kids and pets.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 180,
+      "base_price": "149.00",
+      "duration_minutes": 120
+    }
+  },
+  {
+    "model": "services.service",
+    "pk": 18,
+    "fields": {
+      "name": "Retail & Studio Cleaning",
+      "slug": "retail-studio-cleaning",
+      "description": "<h2>Overview</h2><p>Our <strong>Retail & Studio Cleaning</strong> package is designed to deliver a spotless, hotel-grade finish tailored to your schedule. Every visit is handled by <em>vetted, background-checked professionals</em> using eco-friendly, pet-safe supplies.</p><h3>Key Areas Covered</h3><ul><li><strong>Living &amp; Common Areas:</strong> Thorough dusting, vacuuming, and floor mopping.</li><li><strong>Kitchen &amp; Dining:</strong> Countertop sanitization, sink polishing, and exterior appliance wipe-down.</li><li><strong>Bathrooms:</strong> Disinfecting fixtures, mirrors, tiles, and glass surfaces.</li></ul><h3>Our 3-Step Quality Process</h3><ol><li>Initial walkthrough to note priority areas and delicate surfaces.</li><li>Room-by-room systematic cleaning following our Cleenzy checklist.</li><li>Final inspection to ensure 100% satisfaction before we leave.</li></ol>",
+      "is_active": true,
+      "category": 4,
+      "image": "services/d493261a656c468299d450d304060c1d.webp",
+      "image_url": "",
+      "image_alt": "",
+      "summary": "Keep storefronts, salons, and studios spotless for every client.",
+      "categories": [],
+      "checklist": [
+        {
+          "title": "Included",
+          "items": [
+            "Vetted & background-checked cleaners",
+            "Eco-friendly, pet-safe cleaning supplies",
+            "Detailed room-by-room quality checklist",
+            "Satisfaction guarantee on every visit",
+            "Flexible rescheduling anytime"
+          ]
+        }
+      ],
+      "duration_max_minutes": 180,
+      "base_price": "189.00",
+      "duration_minutes": 120
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 109,
+    "fields": {
+      "service": 15,
+      "image": "services/e1fdb7df18024a1ca64b287a34961516.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 110,
+    "fields": {
+      "service": 15,
+      "image": "services/ff34e21bff284390a137180ac1954662.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 111,
+    "fields": {
+      "service": 15,
+      "image": "services/21f58ea9e2c84634adb271a551b01eda.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 112,
+    "fields": {
+      "service": 15,
+      "image": "services/a7c74b3c378543a5876a86d8329cfaa3.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 113,
+    "fields": {
+      "service": 15,
+      "image": "services/161402ae7eea4a1a8f3d49fc6ac08340.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 114,
+    "fields": {
+      "service": 15,
+      "image": "services/d37c5d9314874c44ab4d75d2ba3e05d0.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 115,
+    "fields": {
+      "service": 14,
+      "image": "services/45bdaf4800294ff8a762e15f8395622e.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 116,
+    "fields": {
+      "service": 14,
+      "image": "services/3ca19baad8dc497aa825a60485a06f3d.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 117,
+    "fields": {
+      "service": 14,
+      "image": "services/d2a513691984474abfd367cd44ff2904.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 118,
+    "fields": {
+      "service": 14,
+      "image": "services/5e9ff9b992794130ad37c5bd2b8f98c2.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 119,
+    "fields": {
+      "service": 14,
+      "image": "services/203a936060a04298b463fa4e962fd803.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 120,
+    "fields": {
+      "service": 14,
+      "image": "services/5e22b335a24748b5b2265d81a31d0030.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 121,
+    "fields": {
+      "service": 11,
+      "image": "services/6637d868b2c443e5acc03f05f97f1aa3.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 122,
+    "fields": {
+      "service": 11,
+      "image": "services/baf5d351d42047f0b59e386b9e7159ea.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 123,
+    "fields": {
+      "service": 11,
+      "image": "services/e03a8b1984ec49ffaa7ee2ac39495cc4.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 124,
+    "fields": {
+      "service": 11,
+      "image": "services/8eb6ad18876b4758b4d92f6cbbdc960b.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 125,
+    "fields": {
+      "service": 11,
+      "image": "services/a6e568eabe85419eb58a6d09438ccebf.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 126,
+    "fields": {
+      "service": 11,
+      "image": "services/68bb37f85b314bfe9c236be80adacbe5.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 127,
+    "fields": {
+      "service": 3,
+      "image": "services/4fb07a603c8c473cb6b9d6bf20199db8.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 128,
+    "fields": {
+      "service": 3,
+      "image": "services/8e255c270d354022b7f9890e1d79d0d9.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 129,
+    "fields": {
+      "service": 3,
+      "image": "services/a590d58fdae548e1b5bd19e4a055bb99.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 130,
+    "fields": {
+      "service": 3,
+      "image": "services/e226551b6d9b4871b8efdd41de67a315.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 131,
+    "fields": {
+      "service": 3,
+      "image": "services/e696d373ec5e4b14a63231048270da0b.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 132,
+    "fields": {
+      "service": 3,
+      "image": "services/cf1d8b45f7ec48098cf2086345d4f7b0.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 133,
+    "fields": {
+      "service": 8,
+      "image": "services/aab19d16e0fc4bee9d9e20269c36c773.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 134,
+    "fields": {
+      "service": 8,
+      "image": "services/a1d64b3dd11d4d6e87f090816e1cce1f.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 135,
+    "fields": {
+      "service": 8,
+      "image": "services/b45dfeb2f4ce449d8dd4d9fd28159242.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 136,
+    "fields": {
+      "service": 8,
+      "image": "services/078c683fc9a44a12b439662587c6020a.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 137,
+    "fields": {
+      "service": 8,
+      "image": "services/137de361fef347ec9c54672d61cfa2f3.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 138,
+    "fields": {
+      "service": 8,
+      "image": "services/d0ea24a1c83c4c9d9e5c2d5e4f7c1d79.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 139,
+    "fields": {
+      "service": 17,
+      "image": "services/8c8a2f50f5cf44ec860bedb09a89c33e.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 140,
+    "fields": {
+      "service": 17,
+      "image": "services/7d523f92dcbe44ecab7f27f6d4cd2ec9.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 141,
+    "fields": {
+      "service": 17,
+      "image": "services/b4150c17d25342a9a66891376947138b.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 142,
+    "fields": {
+      "service": 17,
+      "image": "services/72314dbf33cb4ccc9e63861f57065601.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 143,
+    "fields": {
+      "service": 17,
+      "image": "services/539925bb5b2141f1b293f580c861a481.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 144,
+    "fields": {
+      "service": 17,
+      "image": "services/09e3200ddb7a4ee8bf35fe0d46f8e6ef.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 145,
+    "fields": {
+      "service": 13,
+      "image": "services/510fe2265f014b6f97a8ea1c103f493d.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 146,
+    "fields": {
+      "service": 13,
+      "image": "services/b0dfe179ef11492c98ab1d512e6c6a09.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 147,
+    "fields": {
+      "service": 13,
+      "image": "services/5c84f675e4884dbc99aeca62ff20f272.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 148,
+    "fields": {
+      "service": 13,
+      "image": "services/132313503132435b9f1931141f73f0cf.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 149,
+    "fields": {
+      "service": 13,
+      "image": "services/30b6913107f34e05a4a14960aec7f513.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 150,
+    "fields": {
+      "service": 13,
+      "image": "services/89f80c2bd8b74cf1aa82b2bb67d3fe83.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 151,
+    "fields": {
+      "service": 4,
+      "image": "services/aa4e636ed9f84d5c98a7830b0dc38df1.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 152,
+    "fields": {
+      "service": 4,
+      "image": "services/0ea43f685b9d4cf9877f3e8b12e74699.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 153,
+    "fields": {
+      "service": 4,
+      "image": "services/1ab53db0f1374e5ca5e771ff9ce554b2.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 154,
+    "fields": {
+      "service": 4,
+      "image": "services/88793fcd8ff24532a87c15635d83e641.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 155,
+    "fields": {
+      "service": 4,
+      "image": "services/907107b01cf348bbbe77e2d569ac977a.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 156,
+    "fields": {
+      "service": 4,
+      "image": "services/1034ddf289dd44a78060685776bbc77f.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 157,
+    "fields": {
+      "service": 9,
+      "image": "services/e519f9efa70f4dc0bf29ce34ff9ae11a.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 158,
+    "fields": {
+      "service": 9,
+      "image": "services/cbc3b895e8d04ebb8a828057a89c71ba.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 159,
+    "fields": {
+      "service": 9,
+      "image": "services/12ea4a6c35a646f1a8fc6438844695e7.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 160,
+    "fields": {
+      "service": 9,
+      "image": "services/b3f666eae17a4ebe85e084a25276c3f9.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 161,
+    "fields": {
+      "service": 9,
+      "image": "services/cdf77a1c154544aa922914806599f29c.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 162,
+    "fields": {
+      "service": 9,
+      "image": "services/f5b2095ed1464f9abae0128d6bd50ba7.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 163,
+    "fields": {
+      "service": 6,
+      "image": "services/03e7946a4fe540d0a4607c8334c98a5d.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 164,
+    "fields": {
+      "service": 6,
+      "image": "services/ae85694c96a440f2aa9b2f1be16c2d68.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 165,
+    "fields": {
+      "service": 6,
+      "image": "services/881f234a161642f68be21eaf324aa9e5.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 166,
+    "fields": {
+      "service": 6,
+      "image": "services/81aa9190bc24490bb3344af12ac3e0db.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 167,
+    "fields": {
+      "service": 6,
+      "image": "services/e89a5d8cd5c344599f62844842b8003a.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 168,
+    "fields": {
+      "service": 6,
+      "image": "services/5756df37b4e549188b52801096e05367.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 169,
+    "fields": {
+      "service": 10,
+      "image": "services/d6d3e5110faf4aa3a806ea438d73a067.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 170,
+    "fields": {
+      "service": 10,
+      "image": "services/a34639440d2c4c1caa3e7bd33c6a553e.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 171,
+    "fields": {
+      "service": 10,
+      "image": "services/cb7f2d3951e14f31ab86181c08a4e765.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 172,
+    "fields": {
+      "service": 10,
+      "image": "services/204e18ec8b344526a4b850df6563e36f.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 173,
+    "fields": {
+      "service": 10,
+      "image": "services/c28ddf881c174062b96068c7e214d0ca.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 174,
+    "fields": {
+      "service": 10,
+      "image": "services/8f41015eca9c46be8a178716119a2cae.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 175,
+    "fields": {
+      "service": 5,
+      "image": "services/31c1a6122aa748b1a7ba3b8e3ab252ac.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 176,
+    "fields": {
+      "service": 5,
+      "image": "services/06080d125b3c410fb4cf7e2bb74552e1.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 177,
+    "fields": {
+      "service": 5,
+      "image": "services/133caac26a9e49cfb638a86a447b3627.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 178,
+    "fields": {
+      "service": 5,
+      "image": "services/35a0b63ca562492c8e43ce875121261a.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 179,
+    "fields": {
+      "service": 5,
+      "image": "services/11d34f85157e48f187f8fa54aba4589a.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 180,
+    "fields": {
+      "service": 5,
+      "image": "services/c52aaa0557f04314a4421f7727fc96f9.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 181,
+    "fields": {
+      "service": 12,
+      "image": "services/f2b63792f0814c738cd262b16c2e5488.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 182,
+    "fields": {
+      "service": 12,
+      "image": "services/ee9cb8fea42943b09903e318c9dccc52.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 183,
+    "fields": {
+      "service": 12,
+      "image": "services/87f165ad9aed4fb99cb65712ed852a21.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 184,
+    "fields": {
+      "service": 12,
+      "image": "services/a6bbea7516824dd9a8be4341fe8abec9.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 185,
+    "fields": {
+      "service": 12,
+      "image": "services/91c38bcb0f1147ffb96eec4d0658d925.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 186,
+    "fields": {
+      "service": 12,
+      "image": "services/c1dc800ac75545ee8d78e6d70ed7bc14.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 187,
+    "fields": {
+      "service": 7,
+      "image": "services/6918c485d1114487a10ff48498954b97.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 188,
+    "fields": {
+      "service": 7,
+      "image": "services/7bf853e2aab94d90a6f4db80d5bf06f5.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 189,
+    "fields": {
+      "service": 7,
+      "image": "services/cf4bdde9c9824c4688a06a68893cdfb3.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 190,
+    "fields": {
+      "service": 7,
+      "image": "services/32500827f9ff4179b151a3aef6a7522d.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 191,
+    "fields": {
+      "service": 7,
+      "image": "services/61562b2c432e4c76a0f60bf5da370ad3.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 192,
+    "fields": {
+      "service": 7,
+      "image": "services/82051ac7104b46f99342f28fd86abfe7.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 193,
+    "fields": {
+      "service": 18,
+      "image": "services/ee98ee1368b94f98bcf207c912e42f19.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 194,
+    "fields": {
+      "service": 18,
+      "image": "services/883e57ba45bc428e9f4b7af7434dd87c.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 195,
+    "fields": {
+      "service": 18,
+      "image": "services/68a1655c0b93454192c6fb02deca3be5.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 196,
+    "fields": {
+      "service": 18,
+      "image": "services/05f8933d70904030a8af411669ba2506.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 197,
+    "fields": {
+      "service": 18,
+      "image": "services/14d8074c7d344d639f90025a7c933b27.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 198,
+    "fields": {
+      "service": 18,
+      "image": "services/01148229c2de45fa8fda59f22e9e5b79.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 199,
+    "fields": {
+      "service": 16,
+      "image": "services/ca8f34dc189a423eb23dfe620d893afe.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 200,
+    "fields": {
+      "service": 16,
+      "image": "services/7263ba2c5e86440680f828cc929d643a.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 201,
+    "fields": {
+      "service": 16,
+      "image": "services/02dbbf6aaa664660ac4a62f988d7f8be.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 202,
+    "fields": {
+      "service": 16,
+      "image": "services/074f243fe3d64fdbae163e7a6526d9f7.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 203,
+    "fields": {
+      "service": 16,
+      "image": "services/5143168d7c4b4c7cb8e247f17a72a935.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 204,
+    "fields": {
+      "service": 16,
+      "image": "services/4285d7aa25a24c0f825266a220773404.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 205,
+    "fields": {
+      "service": 2,
+      "image": "services/6c7eece5628f416da591b77f632cd612.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 206,
+    "fields": {
+      "service": 2,
+      "image": "services/c386a371aabe4237ada31fb65ec21f0d.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 207,
+    "fields": {
+      "service": 2,
+      "image": "services/8442cd43551d45098aa3ad3aaaa4dc1e.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 208,
+    "fields": {
+      "service": 2,
+      "image": "services/9d5a48a6f7744205bad145eee9bfe2b3.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 209,
+    "fields": {
+      "service": 2,
+      "image": "services/4c94d9cdff494a7693d475a8904fe22c.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 210,
+    "fields": {
+      "service": 2,
+      "image": "services/f3d929d387e44e4f86d5be52d6e601c4.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 211,
+    "fields": {
+      "service": 1,
+      "image": "services/8a24f02854a74d90a206ad95199b1f89.webp",
+      "slot": 1
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 212,
+    "fields": {
+      "service": 1,
+      "image": "services/2b84b751bd5342a08788a34c44d294c4.webp",
+      "slot": 2
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 213,
+    "fields": {
+      "service": 1,
+      "image": "services/72046d8f72f7488f8b562770ad66e3fe.webp",
+      "slot": 3
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 214,
+    "fields": {
+      "service": 1,
+      "image": "services/b98f58061a304faca6cd30edb92d001d.webp",
+      "slot": 4
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 215,
+    "fields": {
+      "service": 1,
+      "image": "services/94e76af64d5245fe93699ffda06d9690.webp",
+      "slot": 5
+    }
+  },
+  {
+    "model": "services.serviceimage",
+    "pk": 216,
+    "fields": {
+      "service": 1,
+      "image": "services/7958c44d2be2413aaabad2cdf2fd3217.webp",
+      "slot": 6
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 5,
+    "fields": {
+      "service": 15,
+      "add_on": 1,
+      "price_override": "25.00",
+      "duration_override_minutes": 20,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 6,
+    "fields": {
+      "service": 15,
+      "add_on": 4,
+      "price_override": "20.00",
+      "duration_override_minutes": 20,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 7,
+    "fields": {
+      "service": 15,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 8,
+    "fields": {
+      "service": 15,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 9,
+    "fields": {
+      "service": 14,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 10,
+    "fields": {
+      "service": 14,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 11,
+    "fields": {
+      "service": 14,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 12,
+    "fields": {
+      "service": 14,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 13,
+    "fields": {
+      "service": 11,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 14,
+    "fields": {
+      "service": 11,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 15,
+    "fields": {
+      "service": 11,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 16,
+    "fields": {
+      "service": 11,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 17,
+    "fields": {
+      "service": 8,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 18,
+    "fields": {
+      "service": 8,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 19,
+    "fields": {
+      "service": 8,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 20,
+    "fields": {
+      "service": 8,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 21,
+    "fields": {
+      "service": 17,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 22,
+    "fields": {
+      "service": 17,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 23,
+    "fields": {
+      "service": 17,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 24,
+    "fields": {
+      "service": 17,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 25,
+    "fields": {
+      "service": 13,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 26,
+    "fields": {
+      "service": 13,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 27,
+    "fields": {
+      "service": 13,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 28,
+    "fields": {
+      "service": 13,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 29,
+    "fields": {
+      "service": 9,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 30,
+    "fields": {
+      "service": 9,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 31,
+    "fields": {
+      "service": 9,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 32,
+    "fields": {
+      "service": 9,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 33,
+    "fields": {
+      "service": 10,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 34,
+    "fields": {
+      "service": 10,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 35,
+    "fields": {
+      "service": 10,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 36,
+    "fields": {
+      "service": 10,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 37,
+    "fields": {
+      "service": 12,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 38,
+    "fields": {
+      "service": 12,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 39,
+    "fields": {
+      "service": 12,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 40,
+    "fields": {
+      "service": 12,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 41,
+    "fields": {
+      "service": 7,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 42,
+    "fields": {
+      "service": 7,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 43,
+    "fields": {
+      "service": 7,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 44,
+    "fields": {
+      "service": 7,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 45,
+    "fields": {
+      "service": 18,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 46,
+    "fields": {
+      "service": 18,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 47,
+    "fields": {
+      "service": 18,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 48,
+    "fields": {
+      "service": 18,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 49,
+    "fields": {
+      "service": 16,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 50,
+    "fields": {
+      "service": 16,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 51,
+    "fields": {
+      "service": 16,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 52,
+    "fields": {
+      "service": 16,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 53,
+    "fields": {
+      "service": 1,
+      "add_on": 1,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 54,
+    "fields": {
+      "service": 1,
+      "add_on": 2,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 55,
+    "fields": {
+      "service": 1,
+      "add_on": 3,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "services.serviceaddon",
+    "pk": 56,
+    "fields": {
+      "service": 1,
+      "add_on": 4,
+      "price_override": null,
+      "duration_override_minutes": null,
+      "is_active": true
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 1,
+    "fields": {
+      "service": 2,
+      "name": "Basic maintenance (small space)",
+      "kind": "cleaning",
+      "price": "99.00",
+      "duration_minutes": 90,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 2,
+    "fields": {
+      "service": 2,
+      "name": "1 Bedroom + 1 Bath Condo",
+      "kind": "cleaning",
+      "price": "149.00",
+      "duration_minutes": 90,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 3,
+    "fields": {
+      "service": 2,
+      "name": "2 Bedroom Condo + 1 Bath",
+      "kind": "cleaning",
+      "price": "179.00",
+      "duration_minutes": 90,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 4,
+    "fields": {
+      "service": 2,
+      "name": "2 Bedroom / 2 Washrooms",
+      "kind": "cleaning",
+      "price": "219.00",
+      "duration_minutes": 90,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 5,
+    "fields": {
+      "service": 2,
+      "name": "3 Bedroom / 2\u20133 Washrooms",
+      "kind": "cleaning",
+      "price": "259.00",
+      "duration_minutes": 90,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 6,
+    "fields": {
+      "service": 2,
+      "name": "4 Bedroom / 3\u20134 Washrooms",
+      "kind": "cleaning",
+      "price": "289.00",
+      "duration_minutes": 90,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 7,
+    "fields": {
+      "service": 2,
+      "name": "5\u20136 Bedroom / 4\u20135 Washrooms",
+      "kind": "cleaning",
+      "price": "329.00",
+      "duration_minutes": 90,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 8,
+    "fields": {
+      "service": 3,
+      "name": "1 Bedroom + Den / Living / 1 Washroom",
+      "kind": "cleaning",
+      "price": "299.00",
+      "duration_minutes": 150,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 9,
+    "fields": {
+      "service": 3,
+      "name": "2 Bedroom / Living / 2 Washrooms",
+      "kind": "cleaning",
+      "price": "349.00",
+      "duration_minutes": 150,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 10,
+    "fields": {
+      "service": 3,
+      "name": "3 Bedroom / Living / 3 Washrooms",
+      "kind": "cleaning",
+      "price": "399.00",
+      "duration_minutes": 150,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 11,
+    "fields": {
+      "service": 3,
+      "name": "4 Bedroom / Living / 4 Washrooms",
+      "kind": "cleaning",
+      "price": "449.00",
+      "duration_minutes": 150,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 12,
+    "fields": {
+      "service": 3,
+      "name": "5\u20136 Bedroom / Living / 5\u20136 Washrooms",
+      "kind": "cleaning",
+      "price": "499.00",
+      "duration_minutes": 150,
+      "payout": null,
+      "crew_size": 1,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 13,
+    "fields": {
+      "service": 6,
+      "name": "Studio",
+      "kind": "moving",
+      "price": "549.00",
+      "duration_minutes": 240,
+      "payout": null,
+      "crew_size": 2,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 14,
+    "fields": {
+      "service": 6,
+      "name": "1 Bedroom",
+      "kind": "moving",
+      "price": "699.00",
+      "duration_minutes": 240,
+      "payout": null,
+      "crew_size": 3,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 15,
+    "fields": {
+      "service": 6,
+      "name": "2 Bedroom",
+      "kind": "moving",
+      "price": "799.00",
+      "duration_minutes": 240,
+      "payout": null,
+      "crew_size": 3,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 16,
+    "fields": {
+      "service": 6,
+      "name": "3 Bedroom",
+      "kind": "moving",
+      "price": "899.00",
+      "duration_minutes": 240,
+      "payout": null,
+      "crew_size": 3,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 17,
+    "fields": {
+      "service": 6,
+      "name": "4 Bedroom",
+      "kind": "moving",
+      "price": "1099.00",
+      "duration_minutes": 240,
+      "payout": null,
+      "crew_size": 4,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 18,
+    "fields": {
+      "service": 6,
+      "name": "5 Bedroom",
+      "kind": "moving",
+      "price": "1199.00",
+      "duration_minutes": 240,
+      "payout": null,
+      "crew_size": 4,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "bookings.variant",
+    "pk": 19,
+    "fields": {
+      "service": 6,
+      "name": "6 Bedroom",
+      "kind": "moving",
+      "price": "1299.00",
+      "duration_minutes": 240,
+      "payout": null,
+      "crew_size": 4,
+      "included_km": "10.00",
+      "extra_km_rate": "1.00",
+      "is_active": false
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 1,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "jti": "25c8b5bc568d4f6faa93ce19b315b661",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQwNzUxNiwiaWF0IjoxNzk2ODAyNzE2LCJqdGkiOiIyNWM4YjViYzU2OGQ0ZjZmYWE5M2NlMTliMzE1YjY2MSIsInVzZXJfaWQiOiIxIiwiaGFzaF9wYXNzd29yZCI6IjFDMjgwMjlFREI5RDA1MzBDQ0I2Qjg1NTlCNjc0NkUwIiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.8WaoryHr5o0BUs2QO7Y2RnNABzm7umX2OSy9Wftvcok",
+      "created_at": "2026-12-09T07:51:56.242Z",
+      "expires_at": "2026-12-16T07:51:56Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 2,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "jti": "e192693fe6d44fa8ac26d874110da789",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQwNzUyNSwiaWF0IjoxNzk2ODAyNzI1LCJqdGkiOiJlMTkyNjkzZmU2ZDQ0ZmE4YWMyNmQ4NzQxMTBkYTc4OSIsInVzZXJfaWQiOiIxIiwiaGFzaF9wYXNzd29yZCI6IjFDMjgwMjlFREI5RDA1MzBDQ0I2Qjg1NTlCNjc0NkUwIiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.sRvxXOoHZu5kZ3eEwMD21SZ7V11o0dsFfav9bAaUvVQ",
+      "created_at": "2026-12-09T07:52:05.631Z",
+      "expires_at": "2026-12-16T07:52:05Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 3,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "jti": "80c167e313bd4977ad636d329aaccf89",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQwNzU3NSwiaWF0IjoxNzk2ODAyNzc1LCJqdGkiOiI4MGMxNjdlMzEzYmQ0OTc3YWQ2MzZkMzI5YWFjY2Y4OSIsInVzZXJfaWQiOiIxIiwiaGFzaF9wYXNzd29yZCI6IjFDMjgwMjlFREI5RDA1MzBDQ0I2Qjg1NTlCNjc0NkUwIiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.QIBQ0nzY6-YSOVr9Sf26SXHiqj5orBNcF6bqsCZDgAY",
+      "created_at": "2026-12-09T07:52:55.219Z",
+      "expires_at": "2026-12-16T07:52:55Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 4,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "jti": "8270a0eaaeb847aeb8f8e7d12e94bdb6",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQxMjY4MywiaWF0IjoxNzk2ODA3ODgzLCJqdGkiOiI4MjcwYTBlYWFlYjg0N2FlYjhmOGU3ZDEyZTk0YmRiNiIsInVzZXJfaWQiOiIxIiwiaGFzaF9wYXNzd29yZCI6IjFDMjgwMjlFREI5RDA1MzBDQ0I2Qjg1NTlCNjc0NkUwIiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.VIo_AMPWZdotXHshvdYjyDcY83ENXd1PCbbKXLUZHTA",
+      "created_at": "2026-12-09T09:18:03.678Z",
+      "expires_at": "2026-12-16T09:18:03Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 5,
+    "fields": {
+      "user": [
+        "admin@cleenzy.local"
+      ],
+      "jti": "38cc682dd711497fa262368903418f84",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQxMjc2MSwiaWF0IjoxNzk2ODA3OTYxLCJqdGkiOiIzOGNjNjgyZGQ3MTE0OTdmYTI2MjM2ODkwMzQxOGY4NCIsInVzZXJfaWQiOiIxIiwiaGFzaF9wYXNzd29yZCI6IjFDMjgwMjlFREI5RDA1MzBDQ0I2Qjg1NTlCNjc0NkUwIiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.-dRYtrPBpemVcC1mUKKs6BXNzXlSU5WTtAwHaeFHSSc",
+      "created_at": "2026-12-09T09:19:21.069Z",
+      "expires_at": "2026-12-16T09:19:21Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 6,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "8a953f425109447283d1d68ddfeb0ee6",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQxNDQxMSwiaWF0IjoxNzk2ODA5NjExLCJqdGkiOiI4YTk1M2Y0MjUxMDk0NDcyODNkMWQ2OGRkZmViMGVlNiIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.4A5vPT-JyIbBYFeeypeTYKNtyd7VT5rBPUs1PHDXTiY",
+      "created_at": "2026-12-09T09:46:51.477Z",
+      "expires_at": "2026-12-16T09:46:51Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 7,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "53fbaf9e7a96420f9823495f6d9456df",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQxNDQ4MywiaWF0IjoxNzk2ODA5NjgzLCJqdGkiOiI1M2ZiYWY5ZTdhOTY0MjBmOTgyMzQ5NWY2ZDk0NTZkZiIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.7QgCpl6t7AApXACc7pDTzSQDHUiKEef4FDDnTDgFV4Y",
+      "created_at": "2026-12-09T09:48:03.269Z",
+      "expires_at": "2026-12-16T09:48:03Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 8,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "fd5123334daa47ddb10b78e6e796383b",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQxNjk2NywiaWF0IjoxNzk2ODEyMTY3LCJqdGkiOiJmZDUxMjMzMzRkYWE0N2RkYjEwYjc4ZTZlNzk2MzgzYiIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.NJHjU6jly7Z7x0e_0AZwQcItfha0PUwteBRKj5_KZQo",
+      "created_at": "2026-12-09T10:29:27.260Z",
+      "expires_at": "2026-12-16T10:29:27Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 9,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "8708ac1e65624476855b13f1b0a94466",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQxNzAzMCwiaWF0IjoxNzk2ODEyMjMwLCJqdGkiOiI4NzA4YWMxZTY1NjI0NDc2ODU1YjEzZjFiMGE5NDQ2NiIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.TRQar6Kuai-B0rwigKduKEwtRP8R2kYjsJ-IrwQpXHw",
+      "created_at": "2026-12-09T10:30:30.655Z",
+      "expires_at": "2026-12-16T10:30:30Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 10,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "5cc07f1001e94e3bafd02d73afffd31b",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQxNzQwOSwiaWF0IjoxNzk2ODEyNjA5LCJqdGkiOiI1Y2MwN2YxMDAxZTk0ZTNiYWZkMDJkNzNhZmZmZDMxYiIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.NihpPxkGefK3nRbuf5R0y6WpG2fDdRykTkVWndrWlfQ",
+      "created_at": "2026-12-09T10:36:49.177Z",
+      "expires_at": "2026-12-16T10:36:49Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 11,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "4e4e045c440b4d7d9a755405b2bcb1fd",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQ4Nzg4NSwiaWF0IjoxNzk2ODgzMDg1LCJqdGkiOiI0ZTRlMDQ1YzQ0MGI0ZDdkOWE3NTU0MDViMmJjYjFmZCIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.0xg6R6cXy9071Wy052lKK25l9cu93GoVCm6IqXL-Ni0",
+      "created_at": "2026-12-10T06:11:25.681Z",
+      "expires_at": "2026-12-17T06:11:25Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 12,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "79de0c2b58164a95b5dcb594f4965fd3",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQ4ODg5OCwiaWF0IjoxNzk2ODg0MDk4LCJqdGkiOiI3OWRlMGMyYjU4MTY0YTk1YjVkY2I1OTRmNDk2NWZkMyIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.-Zna7SJ35t5jewqVvlgPCtgovbco7yDMQEUAtCDnmVA",
+      "created_at": "2026-12-10T06:28:18.349Z",
+      "expires_at": "2026-12-17T06:28:18Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 13,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "b09d761fe511408e98066169697bc2fe",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQ5Mjc5NiwiaWF0IjoxNzk2ODg3OTk2LCJqdGkiOiJiMDlkNzYxZmU1MTE0MDhlOTgwNjYxNjk2OTdiYzJmZSIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.vpQ4RRse02wbazmA06wc8m32QrE5Y1K30GHGgagMIL4",
+      "created_at": "2026-12-10T07:33:16.474Z",
+      "expires_at": "2026-12-17T07:33:16Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 14,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "bcfd35f613cc422da7189ccadf245371",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQ5NjQxOCwiaWF0IjoxNzk2ODkxNjE4LCJqdGkiOiJiY2ZkMzVmNjEzY2M0MjJkYTcxODljY2FkZjI0NTM3MSIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.iPenv1q1Mk27PAHeeo13y2bZcXeMgpvssPh7937CjsU",
+      "created_at": "2026-12-10T08:33:38.319Z",
+      "expires_at": "2026-12-17T08:33:38Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 15,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "06ddf48732b342ada1b304cdc5bdf449",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQ5ODAyNCwiaWF0IjoxNzk2ODkzMjI0LCJqdGkiOiIwNmRkZjQ4NzMyYjM0MmFkYTFiMzA0Y2RjNWJkZjQ0OSIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.kS52i2P2St8rr3vvAzKwgXfjHwfyVLpgNhPP-eMM-zg",
+      "created_at": "2026-12-10T09:00:24.621Z",
+      "expires_at": "2026-12-17T09:00:24Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 16,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "cfad6ad9ca414327ac377483c970e22f",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5NzQ5OTY5MywiaWF0IjoxNzk2ODk0ODkzLCJqdGkiOiJjZmFkNmFkOWNhNDE0MzI3YWMzNzc0ODNjOTcwZTIyZiIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.dHtcvL2mXSknIOIlHo0SGe2hhCzQXQhCVOJfDY5POa8",
+      "created_at": "2026-12-10T09:28:13.574Z",
+      "expires_at": "2026-12-17T09:28:13Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 17,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "2a51c56d9fb74a76838285e64a50f2e5",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTgyODY4NzgwMywiaWF0IjoxNzk3MTUxODAzLCJqdGkiOiIyYTUxYzU2ZDlmYjc0YTc2ODM4Mjg1ZTY0YTUwZjJlNSIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.OC0nYn5IgdQBuB7DMZdlc8BMUv8_wfwb8gTE0WvElLE",
+      "created_at": "2026-12-13T08:50:03.723Z",
+      "expires_at": "2027-12-13T08:50:03Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 18,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "369548349b3b435faa5652a31c4f5080",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTgyODY4ODk3NSwiaWF0IjoxNzk3MTUyOTc1LCJqdGkiOiIzNjk1NDgzNDliM2I0MzVmYWE1NjUyYTMxYzRmNTA4MCIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.grV5333hf6UHIPMDAMb60fTuCAjClFDDY3jm2OyndJ0",
+      "created_at": "2026-12-13T09:09:35.107Z",
+      "expires_at": "2027-12-13T09:09:35Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 19,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "82a1ce849cfb4ba6a81b63b8f4460976",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTgyODY4OTkyOSwiaWF0IjoxNzk3MTUzOTI5LCJqdGkiOiI4MmExY2U4NDljZmI0YmE2YTgxYjYzYjhmNDQ2MDk3NiIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.ETJaV0mEqj_xaNaYBiRWFUYUsKyeq7eQICB-JDYQr_s",
+      "created_at": "2026-12-13T09:25:29.927Z",
+      "expires_at": "2027-12-13T09:25:29Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 20,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "52d944ab89784ceab72dfeb251b9520b",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTgyODY5MTAyMiwiaWF0IjoxNzk3MTU1MDIyLCJqdGkiOiI1MmQ5NDRhYjg5Nzg0Y2VhYjcyZGZlYjI1MWI5NTIwYiIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.dMA_Y1ZtY-tjPByAUIDSYIwNJYF7_qLwbRL8tNWMNIc",
+      "created_at": "2026-12-13T09:43:42.258Z",
+      "expires_at": "2027-12-13T09:43:42Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 21,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "2a0f8b7181f74310874aac3392f20d6e",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTgyODY5MjgwMSwiaWF0IjoxNzk3MTU2ODAxLCJqdGkiOiIyYTBmOGI3MTgxZjc0MzEwODc0YWFjMzM5MmYyMGQ2ZSIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.oKFEjBZLd1myM8SPXEdZZI84OM06nK2YVHKuSqMAby0",
+      "created_at": "2026-12-13T10:13:21.967Z",
+      "expires_at": "2027-12-13T10:13:21Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 22,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "dfeea36b5ffa449b918b45d6ed73c9ca",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTgyODY5Mzc1MiwiaWF0IjoxNzk3MTU3NzUyLCJqdGkiOiJkZmVlYTM2YjVmZmE0NDliOTE4YjQ1ZDZlZDczYzljYSIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.8wNX7epwMzbP9UQFHQZjnXe1JcSnWQLxo8z9Wtlr-gQ",
+      "created_at": "2026-12-13T10:29:12.881Z",
+      "expires_at": "2027-12-13T10:29:12Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 23,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "effa20a938dd41b6949bacf150e2574c",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTgyODY5NTE1OCwiaWF0IjoxNzk3MTU5MTU4LCJqdGkiOiJlZmZhMjBhOTM4ZGQ0MWI2OTQ5YmFjZjE1MGUyNTc0YyIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.lavl_7nyjwX8f44VC1qO36JtyqbBd57b_QN6ShwpFdE",
+      "created_at": "2026-12-13T10:52:38.506Z",
+      "expires_at": "2027-12-13T10:52:38Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 24,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "797dc3b59d1a4c01be0fb0e6073929a0",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTgyODc2NjMxNSwiaWF0IjoxNzk3MjMwMzE1LCJqdGkiOiI3OTdkYzNiNTlkMWE0YzAxYmUwZmIwZTYwNzM5MjlhMCIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.sOggfLzydyoFM-vmnKGxWlx5bm5JxnuW9JsTFaqgb6k",
+      "created_at": "2026-12-14T06:38:35.956Z",
+      "expires_at": "2027-12-14T06:38:35Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 25,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "ff38d6db64dc4bd6adc2e7f2bf6ddfdc",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTgyODg0ODc1MywiaWF0IjoxNzk3MzEyNzUzLCJqdGkiOiJmZjM4ZDZkYjY0ZGM0YmQ2YWRjMmU3ZjJiZjZkZGZkYyIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.49Zn0_lq7sXKQ2EMH5EZNUn0YrXyE8vBcxM7-5M_kQE",
+      "created_at": "2026-12-15T05:32:33.522Z",
+      "expires_at": "2027-12-15T05:32:33Z"
+    }
+  },
+  {
+    "model": "token_blacklist.outstandingtoken",
+    "pk": 26,
+    "fields": {
+      "user": [
+        "admin@gmail.com"
+      ],
+      "jti": "d0bdb2d6898d4014b4766925942bc046",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTgyODg1MDE2NiwiaWF0IjoxNzk3MzE0MTY2LCJqdGkiOiJkMGJkYjJkNjg5OGQ0MDE0YjQ3NjY5MjU5NDJiYzA0NiIsInVzZXJfaWQiOiIyIiwiaGFzaF9wYXNzd29yZCI6IkJFNTNERTU0ODQ1MTI4OEY0MzY3QzExRTRBRUM1NkU0IiwiYXVkIjoiY2xlZW56eS1hcGkiLCJpc3MiOiJjbGVlbnp5In0.T4NpkLHO2vNLcNqTADl9_dhnpXXTS_f195gTJsjraP8",
+      "created_at": "2026-12-15T05:56:06.968Z",
+      "expires_at": "2027-12-15T05:56:06Z"
+    }
+  }
+]
